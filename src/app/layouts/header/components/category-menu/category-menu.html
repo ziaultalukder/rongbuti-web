@@ -1,0 +1,91 @@
+<section class="mega-menu" aria-label="Product categories">
+
+    @if (loading()) {
+
+    <div class="menu-status">
+        <span class="loading-spinner"></span>
+        <span>Loading categories...</span>
+    </div>
+
+    } @else if (error()) {
+
+    <div class="menu-status error-status">
+
+        <p>{{ error() }}</p>
+
+        <button type="button" class="retry-button" (click)="retry.emit()">
+            Try Again
+        </button>
+
+    </div>
+
+    } @else if (!categories().length) {
+
+    <div class="menu-status">
+        No categories available.
+    </div>
+
+    } @else {
+
+    <div class="mega-menu-columns">
+
+        @for (
+        column of columns();
+        track $index;
+        let level = $index
+        ) {
+
+        <div class="category-column">
+
+            <div class="column-heading">
+                {{ column.title }}
+            </div>
+
+            <div class="column-items">
+
+                @for (
+                category of column.items;
+                track category.id
+                ) {
+
+                <div class="category-row" [class.active]="isActive(category, level)"
+                    (mouseenter)="activate(category, level)">
+
+                    <a class="category-link" [routerLink]="[
+                    '/category',
+                    category.slug
+                  ]" (focus)="activate(category, level)" (click)="select(category)" (keydown)="onCategoryKeydown(
+                    $event,
+                    category,
+                    level
+                  )">
+                        {{ category.name }}
+                    </a>
+
+                    @if (category.children?.length) {
+
+                    <button type="button" class="expand-button" [attr.aria-label]="
+                      'Expand ' + category.name
+                    " [attr.aria-expanded]="
+                      isActive(category, level)
+                    " (click)="activate(category, level)">
+                        <app-icon name="chevron-right" [size]="17" />
+                    </button>
+
+                    }
+
+                </div>
+
+                }
+
+            </div>
+
+        </div>
+
+        }
+
+    </div>
+
+    }
+
+</section>

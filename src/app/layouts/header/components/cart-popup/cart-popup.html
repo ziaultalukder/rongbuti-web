@@ -1,0 +1,91 @@
+<section class="cart-popup" aria-label="Shopping cart">
+
+    <div class="popup-heading">
+
+        <h3>
+            Shopping Cart ({{ cart.itemCount() }})
+        </h3>
+
+        <button type="button" class="close-button" aria-label="Close shopping cart" (click)="closed.emit()">
+            <app-icon name="close" [size]="21" />
+        </button>
+
+    </div>
+
+    @if (!cart.ready()) {
+
+    <div class="empty-cart">
+        <p>Loading your cart...</p>
+    </div>
+
+    } @else if (cart.isEmpty()) {
+
+    <div class="empty-cart">
+
+        <div class="empty-icon">
+            <app-icon name="bag" [size]="38" />
+        </div>
+
+        <h4>Your cart is empty</h4>
+
+        <p>Discover products you will love.</p>
+
+        <button type="button" class="primary-button" (click)="closed.emit()">
+            Continue Shopping
+        </button>
+
+    </div>
+
+    } @else {
+
+    <div class="cart-items">
+
+        @for (item of cart.items(); track item.key) {
+
+        <app-cart-item [item]="item" />
+
+        }
+
+    </div>
+
+    <div class="cart-footer">
+
+        <div class="subtotal">
+
+            <span>Subtotal</span>
+
+            <strong>
+                {{
+                cart.subtotal()
+                | currency:'BDT':'৳':'1.0-2'
+                }}
+            </strong>
+
+        </div>
+
+        <p class="shipping-note">
+            Shipping charges calculated at checkout.
+        </p>
+
+        @if (cart.persistenceFailed()) {
+
+        <p class="storage-warning">
+            Cart changes could not be saved
+            in this browser.
+        </p>
+
+        }
+
+        <a routerLink="/checkout" class="primary-button" (click)="closed.emit()">
+            Proceed to Checkout
+        </a>
+
+        <a routerLink="/cart" class="outline-button" (click)="closed.emit()">
+            View Shopping Cart
+        </a>
+
+    </div>
+
+    }
+
+</section>

@@ -1,0 +1,291 @@
+<header class="site-header">
+
+    <!-- Announcement Bar -->
+    <div class="announcement-bar">
+        <div class="container announcement-content">
+
+            <span>Discover something new, every day.</span>
+
+            <a routerLink="/support" class="support-link" (click)="closePanels()">
+                <app-icon name="headphones" [size]="15" />
+                Help &amp; Support
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <div class="main-header">
+        <div class="container main-header-content">
+
+            <!-- Mobile Menu Button -->
+            <button type="button" class="mobile-menu-button icon-button" aria-label="Open navigation menu"
+                [attr.aria-expanded]="activePanel() === 'mobile'" (click)="togglePanel('mobile')">
+                <app-icon name="menu" [size]="26" />
+            </button>
+
+            <!-- Brand Logo -->
+            <a routerLink="/" class="brand-logo" (click)="closePanels()">
+
+                <span class="brand-symbol">
+                    <app-icon name="bag" [size]="25" />
+                </span>
+
+                <span class="brand-name">
+                    rongbuti<span>.</span>
+                </span>
+
+            </a>
+
+            <!-- Search -->
+            <form class="search-bar" role="search" (ngSubmit)="searchProducts()">
+
+                <app-icon name="search" [size]="21" />
+
+                <input type="search" name="search" [(ngModel)]="searchQuery" placeholder="What are you looking for?"
+                    aria-label="Search products" autocomplete="off" />
+
+                <button type="submit" class="search-button">
+                    Search
+                </button>
+
+            </form>
+
+            <!-- Header Actions -->
+            <div class="header-actions">
+
+                <!-- Wishlist -->
+                <a routerLink="/wishlist" class="action-button wishlist-button" (click)="closePanels()">
+
+                    <app-icon name="heart" [size]="25" />
+                    <span>Wishlist</span>
+
+                </a>
+
+                <!-- Account -->
+                <div class="action-wrapper">
+
+                    <button type="button" class="action-button account-button" aria-label="Account options"
+                        [attr.aria-expanded]="activePanel() === 'account'" (click)="togglePanel('account')">
+                        <app-icon name="user" [size]="25" />
+                        <span>Account</span>
+                    </button>
+
+                    @if (activePanel() === 'account') {
+
+                    <div class="header-popup account-popup">
+
+                        <h4>Welcome to Rongbuti</h4>
+
+                        <p>Sign in to manage your account.</p>
+
+                        <a routerLink="/login" class="popup-primary-button" (click)="closePanels()">
+                            Login
+                        </a>
+
+                        <a routerLink="/register" class="popup-outline-button" (click)="closePanels()">
+                            Create Account
+                        </a>
+
+                    </div>
+
+                    }
+
+                </div>
+
+                <!-- Shopping Cart -->
+                <div class="action-wrapper">
+
+                    <button type="button" class="cart-button" aria-label="Shopping cart"
+                        [attr.aria-expanded]="activePanel() === 'cart'" (click)="togglePanel('cart')">
+
+                        <app-icon name="cart" [size]="23" />
+
+                        <span class="cart-label">My Cart</span>
+
+                        <span class="cart-count">
+                            {{ cartCount() }}
+                        </span>
+
+                    </button>
+
+                    @if (activePanel() === 'cart') {
+                    <div class="cart-popup-wrapper">
+                        <app-cart-popup (closed)="closePanels()" />
+                    </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <div class="navigation-bar">
+        <div class="container navigation-content">
+
+            <!-- Category Menu -->
+            <div class="category-wrapper">
+
+                <button type="button" class="category-button" [attr.aria-expanded]="
+                    activePanel() === 'categories'
+                    " (click)="togglePanel('categories')">
+
+                    <app-icon name="menu" [size]="21" />
+
+                    <span>All Categories</span>
+
+                    <app-icon [name]="
+                        activePanel() === 'categories'
+                        ? 'chevron-down'
+                        : 'chevron-right'
+                    " [size]="17" />
+
+                </button>
+
+                @if (activePanel() === 'categories') {
+
+                <div class="mega-menu-wrapper">
+
+                    <app-category-menu [categories]="categories()" [loading]="categoryService.loading()"
+                        [error]="categoryService.error()" (selected)="closePanels()"
+                        (retry)="categoryService.loadCategories()" />
+
+                </div>
+
+                }
+
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="desktop-navigation" aria-label="Main navigation">
+
+                @for (item of navigation; track item.route) {
+
+                <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{
+              exact: item.route === '/'
+            }" (click)="closePanels()">
+                    {{ item.label }}
+                </a>
+
+                }
+
+            </nav>
+
+            <!-- Order Tracking -->
+            <a routerLink="/order-tracking" class="tracking-button" (click)="closePanels()">
+                <app-icon name="truck" [size]="20" />
+                <span>Track Order</span>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar -->
+    @if (activePanel() === 'mobile') {
+
+    <div class="mobile-overlay" (click)="closePanels()"></div>
+
+    <aside class="mobile-sidebar" aria-label="Mobile navigation">
+
+        <div class="sidebar-heading">
+
+            <span class="brand-name">rongbuti<span>.</span></span>
+
+            <button type="button" class="icon-button" aria-label="Close menu" (click)="closePanels()">
+                <app-icon name="close" />
+            </button>
+
+        </div>
+
+        <div class="sidebar-account">
+
+            <app-icon name="user" [size]="28" />
+
+            <div>
+                <strong>Welcome to Rongbuti</strong>
+
+                <div class="sidebar-auth-links">
+
+                    <a routerLink="/login" (click)="closePanels()">Login</a>
+
+                    <span>|</span>
+
+                    <a routerLink="/register" (click)="closePanels()">Register</a>
+
+                </div>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-navigation">
+
+            @for (item of navigation; track item.route) {
+
+            <a [routerLink]="item.route" (click)="closePanels()">
+                {{ item.label }}
+                <app-icon name="chevron-right" [size]="16" />
+            </a>
+
+            }
+
+            <a routerLink="/wishlist" (click)="closePanels()">
+                Wishlist
+                <app-icon name="heart" [size]="18" />
+            </a>
+
+            <a routerLink="/order-tracking" (click)="closePanels()">
+                Track Order
+                <app-icon name="truck" [size]="18" />
+            </a>
+
+        </nav>
+
+        <div class="sidebar-categories">
+
+            <h4>Shop By Category</h4>
+
+            @if (categoryService.loading()) {
+
+            <p class="mobile-category-status">
+                Loading categories...
+            </p>
+
+            } @else if (categoryService.error()) {
+
+            <p class="mobile-category-status">
+                {{ categoryService.error() }}
+            </p>
+
+            <button type="button" class="popup-primary-button" (click)="categoryService.loadCategories()">
+                Try Again
+            </button>
+
+            } @else {
+
+            @for (
+            category of categories();
+            track category.id
+            ) {
+
+            <app-category-menu-item [category]="category" (selected)="closePanels()" />
+
+            } @empty {
+
+            <p class="mobile-category-status">
+                No categories available.
+            </p>
+
+            }
+
+            }
+
+        </div>
+
+    </aside>
+
+    }
+
+</header>

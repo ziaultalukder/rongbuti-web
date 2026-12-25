@@ -1,0 +1,40 @@
+<a class="promo-banner" [routerLink]="banner().route" [style.background-color]="banner().backgroundColor"
+    [style.color]="banner().textColor" [class.has-image]="banner().image">
+
+    @if (banner().image) {
+
+    <img class="promo-image" [src]="banner().image" alt="" width="600" height="300" />
+
+    <div class="promo-overlay"></div>
+
+    } @else {
+
+    <div class="promo-decoration" aria-hidden="true">
+
+        <app-icon name="bag" [size]="100" />
+
+    </div>
+
+    }
+
+    <div class="promo-content">
+
+        <span class="promo-subtitle">
+            {{ banner().subtitle }}
+        </span>
+
+        <h2 class="promo-title">
+            {{ banner().title }}
+        </h2>
+
+        <span class="promo-link">
+
+            {{ banner().buttonText }}
+
+            <app-icon name="arrow-right" [size]="16" />
+
+        </span>
+
+    </div>
+
+</a>

@@ -1,0 +1,47 @@
+<div class="mobile-category-item">
+
+    <div class="mobile-category-row" [class.expanded]="expanded()">
+
+        <a class="mobile-category-link" [routerLink]="[
+        '/category',
+        category().slug
+      ]" (click)="select(category())">
+            {{ category().name }}
+        </a>
+
+        @if (category().children?.length) {
+
+        <button type="button" class="mobile-expand-button" [attr.aria-label]="
+          'Toggle ' + category().name
+        " [attr.aria-expanded]="expanded()" (click)="toggle()">
+
+            <app-icon [name]="
+            expanded()
+              ? 'chevron-down'
+              : 'chevron-right'
+          " [size]="18" />
+
+        </button>
+
+        }
+
+    </div>
+
+    @if (expanded() && category().children?.length) {
+
+    <div class="mobile-category-children">
+
+        @for (
+        child of category().children;
+        track child.id
+        ) {
+
+        <app-category-menu-item [category]="child" (selected)="select($event)" />
+
+        }
+
+    </div>
+
+    }
+
+</div>

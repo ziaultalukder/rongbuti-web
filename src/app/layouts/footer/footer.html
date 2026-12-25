@@ -1,0 +1,270 @@
+<footer class="site-footer">
+
+    <!-- Main Footer -->
+
+    <div class="footer-main">
+
+        <div class="container footer-grid">
+
+            <!-- Brand Section -->
+
+            <section class="footer-brand" aria-label="About Rongbuti Store">
+
+                <a routerLink="/" class="footer-logo" aria-label="Rongbuti Store Home">
+
+                    <span class="brand-symbol">
+
+                        <app-icon name="bag" [size]="27" />
+
+                    </span>
+
+                    <span class="brand-name">
+                        rongbuti<span>.</span>
+                    </span>
+
+                </a>
+
+                <p class="brand-tagline">
+                    {{ config.tagline }}
+                </p>
+
+                <p class="brand-description">
+                    {{ config.description }}
+                </p>
+
+                <!-- Social Media -->
+
+                @if (socialLinks().length) {
+
+                <div class="social-section">
+
+                    <span class="social-heading">
+                        Follow Us
+                    </span>
+
+                    <div class="social-links">
+
+                        @for (
+                        social of socialLinks();
+                        track social.name
+                        ) {
+
+                        <a class="social-button" [href]="social.url" [attr.aria-label]="social.name" target="_blank"
+                            rel="noopener noreferrer">
+
+                            <app-icon [name]="social.icon" [size]="19" />
+
+                        </a>
+
+                        }
+
+                    </div>
+
+                </div>
+
+                }
+
+            </section>
+
+            <!-- Dynamic Link Groups -->
+
+            @for (
+            group of config.linkGroups;
+            track group.title
+            ) {
+
+            <section class="footer-column">
+
+                <h2 class="footer-heading">
+                    {{ group.title }}
+                </h2>
+
+                <ul class="footer-links">
+
+                    @for (
+                    link of group.links;
+                    track link.route
+                    ) {
+
+                    <li>
+
+                        <a [routerLink]="link.route">
+
+                            <app-icon name="chevron-right" [size]="13" />
+
+                            <span>{{ link.label }}</span>
+
+                        </a>
+
+                    </li>
+
+                    }
+
+                </ul>
+
+            </section>
+
+            }
+
+            <!-- Contact Information -->
+
+            <section class="footer-column">
+
+                <h2 class="footer-heading">
+                    Get In Touch
+                </h2>
+
+                @if (contacts().length) {
+
+                <ul class="contact-list">
+
+                    @for (
+                    contact of contacts();
+                    track contact.label
+                    ) {
+
+                    <li class="contact-item">
+
+                        <span class="contact-icon">
+
+                            <app-icon [name]="contact.icon" [size]="19" />
+
+                        </span>
+
+                        <div class="contact-content">
+
+                            <span class="contact-label">
+                                {{ contact.label }}
+                            </span>
+
+                            @if (contact.href) {
+
+                            <a [href]="contact.href">
+                                {{ contact.value }}
+                            </a>
+
+                            } @else {
+
+                            <span class="contact-value">
+                                {{ contact.value }}
+                            </span>
+
+                            }
+
+                        </div>
+
+                    </li>
+
+                    }
+
+                </ul>
+
+                } @else {
+
+                <p class="contact-description">
+                    Have a question about your order
+                    or our products?
+                </p>
+
+                }
+
+                <a routerLink="/support" class="support-button">
+
+                    <app-icon name="headphones" [size]="19" />
+
+                    Contact Support
+
+                    <app-icon name="arrow-right" [size]="16" />
+
+                </a>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- Payment Methods -->
+
+    @if (paymentMethods.length) {
+
+    <div class="payment-section">
+
+        <div class="container payment-content">
+
+            <span class="payment-heading">
+                Accepted Payment Methods
+            </span>
+
+            <div class="payment-methods">
+
+                @for (
+                payment of paymentMethods;
+                track payment.name
+                ) {
+
+                <div class="payment-method">
+
+                    @if (payment.image) {
+
+                    <img [src]="payment.image" [alt]="payment.name" width="58" height="30" loading="lazy" />
+
+                    } @else {
+
+                    <span>{{ payment.name }}</span>
+
+                    }
+
+                </div>
+
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+    }
+
+    <!-- Footer Bottom -->
+
+    <div class="footer-bottom">
+
+        <div class="container footer-bottom-content">
+
+            <p class="copyright">
+                © {{ currentYear }}
+                {{ config.brandName }}.
+                All rights reserved.
+            </p>
+
+            <nav class="legal-links" aria-label="Legal information">
+
+                @for (
+                link of legalLinks;
+                track link.route
+                ) {
+
+                <a [routerLink]="link.route">
+                    {{ link.label }}
+                </a>
+
+                }
+
+            </nav>
+
+            <button type="button" class="back-to-top" aria-label="Back to top" title="Back to top"
+                (click)="scrollToTop()">
+
+                <app-icon name="arrow-up" [size]="18" />
+
+                <span>Back to Top</span>
+
+            </button>
+
+        </div>
+
+    </div>
+
+</footer>

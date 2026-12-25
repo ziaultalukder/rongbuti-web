@@ -1,0 +1,124 @@
+@if (activeBanner(); as banner) {
+
+<section class="hero-slider" aria-label="Featured collections" aria-roledescription="carousel"
+    (mouseenter)="hovered.set(true)" (mouseleave)="hovered.set(false)" (focusin)="focused.set(true)"
+    (focusout)="onFocusOut($event)" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)"
+    (touchcancel)="resetTouch()">
+
+    <div class="hero-slide" [style.background-color]="banner.backgroundColor" [style.color]="banner.textColor"
+        [attr.aria-label]="
+        'Slide ' + (activeIndex() + 1)
+        + ' of ' + banners().length
+      " aria-roledescription="slide">
+
+        @if (banner.desktopImage) {
+
+        <picture class="banner-picture">
+
+            @if (banner.mobileImage) {
+
+            <source media="(max-width: 767px)" [srcset]="banner.mobileImage" />
+
+            }
+
+            <img [src]="banner.desktopImage" alt="" fetchpriority="high" loading="eager" width="1200" height="600" />
+
+        </picture>
+
+        <div class="banner-overlay"></div>
+
+        } @else {
+
+        <div class="banner-decoration" aria-hidden="true">
+
+            <div class="decoration-circle"></div>
+
+            <div class="decoration-icon">
+
+                <app-icon name="bag" [size]="140" />
+
+            </div>
+
+        </div>
+
+        }
+
+        <div class="hero-content" [class.has-image]="banner.desktopImage">
+
+            <span class="hero-subtitle">
+                {{ banner.subtitle }}
+            </span>
+
+            <h1 class="hero-title">
+                {{ banner.title }}
+            </h1>
+
+            <p class="hero-description">
+                {{ banner.description }}
+            </p>
+
+            <a [routerLink]="banner.route" class="hero-button">
+
+                {{ banner.buttonText }}
+
+                <app-icon name="arrow-right" [size]="18" />
+
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (banners().length > 1) {
+
+    <button type="button" class="slider-arrow previous-arrow" aria-label="Previous slide" (click)="previous()">
+        <app-icon name="chevron-left" [size]="22" />
+    </button>
+
+    <button type="button" class="slider-arrow next-arrow" aria-label="Next slide" (click)="next()">
+        <app-icon name="chevron-right" [size]="22" />
+    </button>
+
+    <div class="slider-controls">
+
+        <div class="pagination">
+
+            @for (
+            item of banners();
+            track item.id;
+            let index = $index
+            ) {
+
+            <button type="button" class="pagination-dot" [class.active]="activeIndex() === index" [attr.aria-label]="
+                'Go to slide ' + (index + 1)
+              " [attr.aria-current]="
+                activeIndex() === index
+                  ? 'true'
+                  : null
+              " (click)="goTo(index)"></button>
+
+            }
+
+        </div>
+
+        <button type="button" class="autoplay-button" [disabled]="reducedMotion()" [attr.aria-label]="
+            manuallyPaused()
+              ? 'Play slideshow'
+              : 'Pause slideshow'
+          " (click)="toggleAutoplay()">
+
+            <app-icon [name]="
+              manuallyPaused()
+                ? 'play'
+                : 'pause'
+            " [size]="16" />
+
+        </button>
+
+    </div>
+
+    }
+
+</section>
+
+}

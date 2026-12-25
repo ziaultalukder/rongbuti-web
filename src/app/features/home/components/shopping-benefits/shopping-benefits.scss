@@ -1,0 +1,213 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.shopping-benefits {
+  margin-block: 24px 48px;
+  padding: 24px;
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==============================
+   Benefits Grid
+============================== */
+
+.benefits-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  list-style: none;
+}
+
+/* ==============================
+   Benefit Item
+============================== */
+
+.benefit-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  min-width: 0;
+  padding: 12px 20px;
+
+  &:not(:last-child) {
+    border-right: 1px solid var(--color-border);
+  }
+}
+
+/* ==============================
+   Benefit Icon
+============================== */
+
+.benefit-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 60px;
+  height: 60px;
+
+  border-radius: var(--radius-lg);
+
+  background: var(--color-accent);
+  color: var(--color-primary);
+
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+.benefit-item:hover {
+
+  .benefit-icon {
+    background: var(--color-primary);
+    color: #ffffff;
+
+    transform: translateY(-3px);
+  }
+}
+
+/* ==============================
+   Benefit Content
+============================== */
+
+.benefit-content {
+  min-width: 0;
+}
+
+.benefit-title {
+  margin-bottom: 5px;
+
+  color: var(--color-secondary);
+
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.benefit-description {
+  color: var(--color-text-secondary);
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Small Desktop
+============================== */
+
+@media (max-width: 1199px) {
+
+  .shopping-benefits {
+    padding: 16px;
+  }
+
+  .benefit-item {
+    gap: 12px;
+    padding-inline: 12px;
+  }
+
+  .benefit-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .benefit-title {
+    font-size: 14px;
+  }
+
+  .benefit-description {
+    font-size: 11px;
+  }
+}
+
+/* ==============================
+   Tablet
+============================== */
+
+@media (max-width: 991px) {
+
+  .benefits-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .benefit-item {
+    padding: 20px 16px;
+
+    &:not(:last-child) {
+      border-right: 0;
+    }
+
+    &:nth-child(odd) {
+      border-right: 1px solid var(--color-border);
+    }
+
+    &:nth-child(-n + 2) {
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+}
+
+/* ==============================
+   Mobile
+============================== */
+
+@media (max-width: 575px) {
+
+  .shopping-benefits {
+    margin-block: 16px 32px;
+    padding: 8px;
+  }
+
+  .benefit-item {
+    flex-direction: column;
+
+    justify-content: flex-start;
+
+    gap: 10px;
+    padding: 18px 8px;
+
+    text-align: center;
+  }
+
+  .benefit-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .benefit-title {
+    font-size: 13px;
+  }
+
+  .benefit-description {
+    font-size: 11px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .benefit-icon {
+    transition: none;
+  }
+
+  .benefit-item:hover .benefit-icon {
+    transform: none;
+  }
+}

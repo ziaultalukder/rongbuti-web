@@ -1,0 +1,99 @@
+<section class="container">
+
+  <!-- Hero Slider -->
+  <section class="home-hero" aria-label="Featured promotions">
+
+    <app-hero-slider [banners]="heroBanners" [interval]="5000" />
+
+    <div class="promotional-banners">
+
+      @for (
+      banner of promotionalBanners;
+      track banner.id
+      ) {
+
+      <app-promotional-banner [banner]="banner" />
+
+      }
+
+    </div>
+
+  </section>
+
+  <!-- Category Showcase -->
+  <app-category-showcase />
+
+
+
+  <!-- Will be added in Phase 06.2 -->
+
+  <!-- Existing Featured Products -->
+  <section class="demo-products">
+
+    <div class="section-heading">
+
+      <h3>Featured Products</h3>
+
+
+    </div>
+
+    <p class="cart-message" aria-live="polite">
+      {{ message() }}
+    </p>
+
+    <div class="product-grid">
+
+      @for (product of products; track product.id) {
+
+      <article class="product-card">
+
+        <div class="product-placeholder">
+
+          <app-icon name="bag" [size]="56" />
+
+        </div>
+
+        <div class="product-content">
+
+          <h4>{{ product.name }}</h4>
+
+          <strong class="product-price">
+
+            {{
+            product.price
+            | currency:'BDT':'৳':'1.0-2'
+            }}
+
+          </strong>
+
+          <p class="stock-label">
+            In Stock
+          </p>
+
+          <button type="button" class="add-cart-button" [disabled]="!cart.ready()" (click)="addToCart(product)">
+
+            <app-icon name="cart" [size]="19" />
+
+            Add to Cart
+
+          </button>
+
+        </div>
+
+      </article>
+
+      }
+
+    </div>
+
+  </section>
+
+  <div class="section-heading"><h3>Shopping Benefit</h3></div>
+
+  <!-- Shopping Benefits -->
+  <app-shopping-benefits />
+
+  <!-- Shopping Benefits -->
+  <app-newsletter/>
+
+</section>

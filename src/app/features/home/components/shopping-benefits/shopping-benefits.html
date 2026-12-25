@@ -1,0 +1,42 @@
+<section
+  class="shopping-benefits"
+  aria-label="Shopping benefits"
+>
+
+  <ul class="benefits-grid">
+
+    @for (
+      benefit of benefits;
+      track benefit.id
+    ) {
+
+      <li class="benefit-item">
+
+        <div class="benefit-icon">
+
+          <app-icon
+            [name]="benefit.icon"
+            [size]="30"
+          />
+
+        </div>
+
+        <div class="benefit-content">
+
+          <h3 class="benefit-title">
+            {{ benefit.title }}
+          </h3>
+
+          <p class="benefit-description">
+            {{ benefit.description }}
+          </p>
+
+        </div>
+
+      </li>
+
+    }
+
+  </ul>
+
+</section>

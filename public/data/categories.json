@@ -1,0 +1,347 @@
+[
+    {
+        "id": 1,
+        "name": "Clothing & Fashion",
+        "slug": "fashion",
+        "children": [
+            {
+                "id": 101,
+                "name": "Men",
+                "slug": "men",
+                "children": [
+                    {
+                        "id": 10101,
+                        "name": "Top Wear",
+                        "slug": "men-top-wear",
+                        "children": [
+                            {
+                                "id": 1010101,
+                                "name": "Panjabi",
+                                "slug": "men-panjabi"
+                            },
+                            {
+                                "id": 1010102,
+                                "name": "Casual Shirt",
+                                "slug": "men-casual-shirt"
+                            },
+                            {
+                                "id": 1010103,
+                                "name": "Formal Shirt",
+                                "slug": "men-formal-shirt"
+                            },
+                            {
+                                "id": 1010104,
+                                "name": "T-Shirt",
+                                "slug": "men-t-shirt"
+                            },
+                            {
+                                "id": 1010105,
+                                "name": "Polo",
+                                "slug": "men-polo"
+                            },
+                            {
+                                "id": 1010106,
+                                "name": "Hoodie",
+                                "slug": "men-hoodie"
+                            },
+                            {
+                                "id": 1010107,
+                                "name": "Jacket",
+                                "slug": "men-jacket"
+                            }
+                        ]
+                    },
+                    {
+                        "id": 10102,
+                        "name": "Bottom Wear",
+                        "slug": "men-bottom-wear",
+                        "children": [
+                            {
+                                "id": 1010201,
+                                "name": "Jeans",
+                                "slug": "men-jeans"
+                            },
+                            {
+                                "id": 1010202,
+                                "name": "Trousers",
+                                "slug": "men-trousers"
+                            },
+                            {
+                                "id": 1010203,
+                                "name": "Chinos",
+                                "slug": "men-chinos"
+                            }
+                        ]
+                    },
+                    {
+                        "id": 10103,
+                        "name": "Sports Wear",
+                        "slug": "men-sports-wear",
+                        "children": [
+                            {
+                                "id": 1010301,
+                                "name": "Jersey",
+                                "slug": "men-jersey"
+                            },
+                            {
+                                "id": 1010302,
+                                "name": "Tracksuit",
+                                "slug": "men-tracksuit"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 102,
+                "name": "Women",
+                "slug": "women",
+                "children": [
+                    {
+                        "id": 10201,
+                        "name": "Traditional Wear",
+                        "slug": "women-traditional-wear",
+                        "children": [
+                            {
+                                "id": 1020101,
+                                "name": "Saree",
+                                "slug": "saree"
+                            },
+                            {
+                                "id": 1020102,
+                                "name": "Salwar Kameez",
+                                "slug": "salwar-kameez"
+                            },
+                            {
+                                "id": 1020103,
+                                "name": "Kurti",
+                                "slug": "kurti"
+                            }
+                        ]
+                    },
+                    {
+                        "id": 10202,
+                        "name": "Western Wear",
+                        "slug": "women-western-wear",
+                        "children": [
+                            {
+                                "id": 1020201,
+                                "name": "Tops",
+                                "slug": "women-tops"
+                            },
+                            {
+                                "id": 1020202,
+                                "name": "Dresses",
+                                "slug": "women-dresses"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": 103,
+                "name": "Kids",
+                "slug": "kids",
+                "children": [
+                    {
+                        "id": 10301,
+                        "name": "Boys",
+                        "slug": "boys-clothing"
+                    },
+                    {
+                        "id": 10302,
+                        "name": "Girls",
+                        "slug": "girls-clothing"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Footwear",
+        "slug": "footwear",
+        "children": [
+            {
+                "id": 201,
+                "name": "Men's Shoes",
+                "slug": "men-shoes",
+                "children": [
+                    {
+                        "id": 20101,
+                        "name": "Formal Shoes",
+                        "slug": "formal-shoes"
+                    },
+                    {
+                        "id": 20102,
+                        "name": "Sneakers",
+                        "slug": "men-sneakers"
+                    }
+                ]
+            },
+            {
+                "id": 202,
+                "name": "Women's Shoes",
+                "slug": "women-shoes",
+                "children": [
+                    {
+                        "id": 20201,
+                        "name": "Sandals",
+                        "slug": "women-sandals"
+                    },
+                    {
+                        "id": 20202,
+                        "name": "Heels",
+                        "slug": "women-heels"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Fashion Accessories",
+        "slug": "accessories",
+        "children": [
+            {
+                "id": 301,
+                "name": "Watches",
+                "slug": "watches"
+            },
+            {
+                "id": 302,
+                "name": "Sunglasses",
+                "slug": "sunglasses"
+            },
+            {
+                "id": 303,
+                "name": "Bags",
+                "slug": "bags"
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Health & Beauty",
+        "slug": "beauty",
+        "children": [
+            {
+                "id": 401,
+                "name": "Skin Care",
+                "slug": "skin-care"
+            },
+            {
+                "id": 402,
+                "name": "Hair Care",
+                "slug": "hair-care"
+            },
+            {
+                "id": 403,
+                "name": "Personal Care",
+                "slug": "personal-care"
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Home & Living",
+        "slug": "home-living",
+        "children": [
+            {
+                "id": 501,
+                "name": "Home Decor",
+                "slug": "home-decor"
+            },
+            {
+                "id": 502,
+                "name": "Kitchen",
+                "slug": "kitchen"
+            },
+            {
+                "id": 503,
+                "name": "Furniture",
+                "slug": "furniture"
+            }
+        ]
+    },
+    {
+        "id": 6,
+        "name": "Electronics",
+        "slug": "electronics",
+        "children": [
+            {
+                "id": 601,
+                "name": "Computers",
+                "slug": "computers",
+                "children": [
+                    {
+                        "id": 60101,
+                        "name": "Laptops",
+                        "slug": "laptops"
+                    },
+                    {
+                        "id": 60102,
+                        "name": "Desktop Computers",
+                        "slug": "desktops"
+                    }
+                ]
+            },
+            {
+                "id": 602,
+                "name": "Audio",
+                "slug": "audio",
+                "children": [
+                    {
+                        "id": 60201,
+                        "name": "Headphones",
+                        "slug": "headphones"
+                    },
+                    {
+                        "id": 60202,
+                        "name": "Speakers",
+                        "slug": "speakers"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "name": "Phones & Tablets",
+        "slug": "phones",
+        "children": [
+            {
+                "id": 701,
+                "name": "Smartphones",
+                "slug": "smartphones"
+            },
+            {
+                "id": 702,
+                "name": "Tablets",
+                "slug": "tablets"
+            },
+            {
+                "id": 703,
+                "name": "Mobile Accessories",
+                "slug": "mobile-accessories"
+            }
+        ]
+    },
+    {
+        "id": 8,
+        "name": "Sports & Fitness",
+        "slug": "sports",
+        "children": [
+            {
+                "id": 801,
+                "name": "Fitness Equipment",
+                "slug": "fitness-equipment"
+            },
+            {
+                "id": 802,
+                "name": "Sports Accessories",
+                "slug": "sports-accessories"
+            }
+        ]
+    }
+]

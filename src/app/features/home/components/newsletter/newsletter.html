@@ -1,0 +1,164 @@
+<section class="newsletter" aria-labelledby="newsletter-heading">
+
+    <!-- Decorative Background -->
+
+    <div class="decoration decoration-one" aria-hidden="true"></div>
+
+    <div class="decoration decoration-two" aria-hidden="true"></div>
+
+    <!-- Newsletter Content -->
+
+    <div class="newsletter-content">
+
+        <div class="newsletter-eyebrow">
+
+            <span class="newsletter-icon">
+
+                <app-icon name="mail" [size]="26" />
+
+            </span>
+
+            <span>JOIN OUR COMMUNITY</span>
+
+        </div>
+
+        <h2 id="newsletter-heading">
+            Stay in the loop.
+        </h2>
+
+        <p class="newsletter-description">
+            Be the first to discover new collections,
+            exclusive offers and exciting updates.
+        </p>
+
+    </div>
+
+    <!-- Subscription Form -->
+
+    <div class="newsletter-form-wrapper">
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="newsletter-form" novalidate>
+
+            <label for="newsletter-email" class="sr-only">
+                Email address
+            </label>
+
+            <div class="subscription-input" [class.invalid]="email.invalid && email.touched">
+
+                <app-icon name="mail" [size]="21" />
+
+                <input id="newsletter-email" type="email" formControlName="email" placeholder="Enter your email address"
+                    autocomplete="email" maxlength="254" [attr.aria-invalid]="email.invalid && email.touched"
+                    aria-describedby="newsletter-email-error" />
+
+                <button type="submit" class="subscribe-button" [disabled]="status() === 'loading'">
+
+                    @if (status() === 'loading') {
+
+                    <span class="spinner"></span>
+
+                    <span>Subscribing...</span>
+
+                    } @else {
+
+                    <span>Subscribe</span>
+
+                    <app-icon name="arrow-right" [size]="18" />
+
+                    }
+
+                </button>
+
+            </div>
+
+            <!-- Email Validation -->
+
+            <div id="newsletter-email-error">
+
+                @if (email.invalid && email.touched) {
+
+                <p class="validation-error">
+
+                    @if (email.hasError('required')) {
+
+                    Email address is required.
+
+                    } @else {
+
+                    Please enter a valid email address.
+
+                    }
+
+                </p>
+
+                }
+
+            </div>
+
+            <!-- Marketing Consent -->
+
+            <div class="consent-wrapper">
+
+                <label class="consent-label">
+
+                    <input type="checkbox" formControlName="consent" />
+
+                    <span>
+                        I agree to receive promotional emails
+                        from Rongbuti Store.
+                    </span>
+
+                </label>
+
+                <a routerLink="/privacy-policy" class="privacy-link">
+                    Privacy Policy
+                </a>
+
+            </div>
+
+            @if (consent.invalid && consent.touched) {
+
+            <p class="validation-error">
+                Please provide your consent.
+            </p>
+
+            }
+
+            <!-- Response Message -->
+
+            <div class="response-wrapper" aria-live="polite">
+
+                @if (message()) {
+
+                <div class="response-message" [class.success]="status() === 'success'"
+                    [class.error]="status() === 'error'" [class.demo]="status() === 'demo'">
+
+                    <app-icon [name]="
+                status() === 'success'
+                  ? 'check-circle'
+                  : 'alert-circle'
+              " [size]="19" />
+
+                    <span>{{ message() }}</span>
+
+                </div>
+
+                }
+
+            </div>
+
+            <p class="privacy-note">
+
+                <app-icon name="shield-check" [size]="15" />
+
+                <span>
+                    No spam. Unsubscribe anytime.
+                </span>
+
+            </p>
+
+        </form>
+
+    </div>
+
+</section>

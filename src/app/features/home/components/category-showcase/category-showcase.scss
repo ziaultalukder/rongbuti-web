@@ -1,0 +1,372 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.category-showcase {
+    margin-block: 36px 48px;
+}
+
+/* ==============================
+   Section Heading
+============================== */
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.heading-content {
+    min-width: 0;
+
+    h2 {
+        margin-block: 5px 8px;
+        color: var(--color-secondary);
+        font-size: clamp(24px, 3vw, 32px);
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    p {
+        color: var(--color-text-secondary);
+        font-size: 14px;
+    }
+}
+
+.section-eyebrow {
+    color: var(--color-primary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 9px 14px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background: var(--color-surface);
+    color: var(--color-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: var(--transition-fast);
+
+    &:hover {
+        border-color: var(--color-primary);
+        background: var(--color-accent);
+    }
+}
+
+/* ==============================
+   Category Grid
+============================== */
+
+.category-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(8, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+/* ==============================
+   Category Card
+============================== */
+
+.category-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 190px;
+    padding: 22px 10px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    background: var(--color-surface);
+
+    text-align: center;
+
+    transition:
+        transform 220ms ease,
+        border-color 220ms ease,
+        box-shadow 220ms ease;
+
+    &:hover,
+    &:focus-visible {
+
+        border-color: var(--color-primary);
+
+        box-shadow: var(--shadow-md);
+
+        transform: translateY(-5px);
+
+        .category-visual {
+            background: var(--color-primary);
+            color: #ffffff;
+            transform: scale(1.06);
+        }
+
+        .category-name {
+            color: var(--color-primary);
+        }
+
+        .category-link {
+            opacity: 1;
+        }
+    }
+}
+
+/* ==============================
+   Category Image / Icon
+============================== */
+
+.category-visual {
+    display: grid;
+    place-items: center;
+
+    width: 88px;
+    height: 88px;
+
+    margin-bottom: 16px;
+
+    overflow: hidden;
+
+    border-radius: 50%;
+
+    background: var(--color-accent);
+    color: var(--color-primary);
+
+    transition:
+        background 220ms ease,
+        color 220ms ease,
+        transform 220ms ease;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.category-name {
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.category-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    margin-top: 8px;
+
+    color: var(--color-primary);
+    font-size: 11px;
+
+    opacity: 0.75;
+
+    transition: opacity 200ms ease;
+}
+
+/* ==============================
+   Skeleton Loading
+============================== */
+
+.skeleton-card {
+    pointer-events: none;
+}
+
+.skeleton-icon,
+.skeleton-text {
+    background: linear-gradient(90deg,
+            #e9eeeb 25%,
+            #f5f7f6 50%,
+            #e9eeeb 75%);
+
+    background-size: 200% 100%;
+
+    animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-icon {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+}
+
+.skeleton-text {
+    width: 75%;
+    height: 14px;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes skeleton-loading {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* ==============================
+   Error State
+============================== */
+
+.category-status {
+    padding: 32px 16px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    background: var(--color-surface);
+
+    text-align: center;
+
+    p {
+        margin-bottom: 16px;
+        color: var(--color-text-secondary);
+    }
+}
+
+.retry-button {
+    padding: 10px 20px;
+
+    border: 0;
+    border-radius: var(--radius-md);
+
+    background: var(--color-primary);
+    color: #ffffff;
+
+    font-weight: 600;
+}
+
+/* ==============================
+   Tablet
+============================== */
+
+@media (max-width: 1199px) {
+
+    .category-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* ==============================
+   Mobile
+============================== */
+
+@media (max-width: 767px) {
+
+    .category-showcase {
+        margin-block: 24px 32px;
+    }
+
+    .section-heading {
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .heading-content {
+
+        h2 {
+            font-size: 23px;
+        }
+
+        p {
+            font-size: 12px;
+        }
+    }
+
+    .section-eyebrow {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .view-all {
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+
+    .category-grid {
+
+        grid-template-columns: none;
+
+        grid-auto-flow: column;
+        grid-auto-columns: 125px;
+
+        gap: 12px;
+
+        padding: 6px 2px 12px;
+
+        overflow-x: auto;
+
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+
+        scrollbar-width: thin;
+        scrollbar-color:
+            var(--color-primary) transparent;
+    }
+
+    .category-card {
+
+        min-height: 155px;
+
+        padding: 16px 8px;
+
+        scroll-snap-align: start;
+
+        &:hover {
+            transform: none;
+        }
+    }
+
+    .category-visual,
+    .skeleton-icon {
+
+        width: 65px;
+        height: 65px;
+
+        margin-bottom: 12px;
+    }
+
+    .category-name {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .category-card,
+    .category-visual,
+    .category-link {
+        transition: none;
+    }
+
+    .skeleton-icon,
+    .skeleton-text {
+        animation: none;
+    }
+}

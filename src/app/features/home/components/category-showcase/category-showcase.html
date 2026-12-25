@@ -1,0 +1,126 @@
+<section class="category-showcase" aria-labelledby="category-heading">
+
+    <!-- Section Heading -->
+
+    <div class="section-heading">
+
+        <div class="heading-content">
+
+            <span class="section-eyebrow">
+                EXPLORE OUR COLLECTIONS
+            </span>
+
+            <h2 id="category-heading">
+                Shop By Category
+            </h2>
+
+            <p>
+                Find exactly what you're looking for.
+            </p>
+
+        </div>
+
+        <a routerLink="/categories" class="view-all">
+
+            <span>View All</span>
+
+            <app-icon name="arrow-right" [size]="18" />
+
+        </a>
+
+    </div>
+
+    <!-- Error State -->
+
+    @if (error()) {
+
+    <div class="category-status">
+
+        <p>{{ error() }}</p>
+
+        <button type="button" class="retry-button" (click)="retry()">
+            Try Again
+        </button>
+
+    </div>
+
+    } @else if (
+    loading() || !categories().length
+    ) {
+
+    <!-- Loading Skeleton -->
+
+    <div class="category-grid" aria-busy="true" aria-label="Loading categories">
+
+        @for (
+        item of skeletonItems;
+        track item
+        ) {
+
+        <div class="category-card skeleton-card" aria-hidden="true">
+
+            <div class="skeleton-icon"></div>
+
+            <div class="skeleton-text"></div>
+
+        </div>
+
+        }
+
+    </div>
+
+    } @else {
+
+    <!-- Dynamic Category Cards -->
+
+    <div class="category-grid">
+
+        @for (
+        category of visibleCategories();
+        track category.id
+        ) {
+
+        <a class="category-card" [routerLink]="[
+            '/category',
+            category.slug
+          ]" [attr.aria-label]="
+            'Shop ' + category.name
+          ">
+
+            <div class="category-visual">
+
+                @if (category.image) {
+
+                <img [src]="category.image" alt="" width="120" height="120" loading="lazy" />
+
+                } @else {
+
+                <app-icon [name]="getIcon(category)" [size]="38" />
+
+                }
+
+            </div>
+
+            <h3 class="category-name">
+
+                {{ getDisplayName(category) }}
+
+            </h3>
+
+            <span class="category-link">
+
+                Explore
+
+                <app-icon name="arrow-right" [size]="13" />
+
+            </span>
+
+        </a>
+
+        }
+
+    </div>
+
+    }
+
+</section>

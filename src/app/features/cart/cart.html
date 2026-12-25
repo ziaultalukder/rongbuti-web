@@ -1,0 +1,135 @@
+<section class="container cart-page">
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+
+        <a routerLink="/">Home</a>
+
+        <span>/</span>
+
+        <span>Shopping Cart</span>
+
+    </nav>
+
+    <h1>Shopping Cart</h1>
+
+    @if (!cart.ready()) {
+
+    <div class="empty-state">
+        <p>Loading your cart...</p>
+    </div>
+
+    } @else if (cart.isEmpty()) {
+
+    <div class="empty-state">
+
+        <app-icon name="bag" [size]="64" />
+
+        <h2>Your cart is empty</h2>
+
+        <p>
+            Explore our products and find
+            something you love.
+        </p>
+
+        <a routerLink="/" class="primary-button">
+            Continue Shopping
+        </a>
+
+    </div>
+
+    } @else {
+
+    <div class="cart-layout">
+
+        <section class="cart-products">
+
+            <div class="section-heading">
+
+                <h3>
+                    Cart Items ({{ cart.itemCount() }})
+                </h3>
+
+                <button type="button" class="clear-button" (click)="cart.clear()">
+                    Clear Cart
+                </button>
+
+            </div>
+
+            @for (item of cart.items(); track item.key) {
+
+            <app-cart-item [item]="item" />
+
+            }
+
+            <a routerLink="/" class="continue-link">
+                Continue Shopping
+            </a>
+
+        </section>
+
+        <aside class="order-summary">
+
+            <h3>Order Summary</h3>
+
+            <div class="summary-row">
+
+                <span>Items</span>
+
+                <strong>{{ cart.itemCount() }}</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Subtotal</span>
+
+                <strong>
+                    {{
+                    cart.subtotal()
+                    | currency:'BDT':'৳':'1.0-2'
+                    }}
+                </strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Shipping</span>
+
+                <span>Calculated at checkout</span>
+
+            </div>
+
+            <div class="summary-total">
+
+                <span>Subtotal</span>
+
+                <strong>
+                    {{
+                    cart.subtotal()
+                    | currency:'BDT':'৳':'1.0-2'
+                    }}
+                </strong>
+
+            </div>
+
+            @if (cart.persistenceFailed()) {
+
+            <p class="storage-warning">
+                Cart changes could not be saved
+                in this browser.
+            </p>
+
+            }
+
+            <a routerLink="/checkout" class="primary-button">
+                Proceed to Checkout
+            </a>
+
+        </aside>
+
+    </div>
+
+    }
+
+</section>
