@@ -1,0 +1,260 @@
+<aside class="filter-sidebar">
+
+    <!-- Filter Header -->
+
+    <div class="filter-header">
+
+        <h2>Filters</h2>
+
+        <button type="button" class="reset-button" (click)="clearAll()">
+            Clear All
+        </button>
+
+    </div>
+
+    <!-- Categories -->
+
+    <section class="filter-section">
+
+        <button type="button" class="filter-heading" [attr.aria-expanded]="isExpanded('categories')"
+            (click)="toggleSection('categories')">
+            <span>Categories</span>
+
+            <app-icon name="chevron-down" [size]="16" [class.rotated]="!isExpanded('categories')" />
+        </button>
+
+        @if (isExpanded('categories')) {
+
+        <nav class="category-links">
+
+            <a routerLink="/products" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                All Products
+            </a>
+
+            @for (category of categories(); track category.id) {
+
+            <a [routerLink]="['/category', category.slug]" routerLinkActive="active" [routerLinkActiveOptions]="{
+              paths: 'exact',
+              queryParams: 'ignored',
+              matrixParams: 'ignored',
+              fragment: 'ignored'
+            }">
+                {{ category.name }}
+            </a>
+
+            }
+
+        </nav>
+
+        @if (categoryService.loading()) {
+        <p class="filter-note">Loading categories...</p>
+        }
+
+        @if (categoryService.error()) {
+        <button type="button" class="reset-button" (click)="categoryService.loadCategories()">
+            Retry
+        </button>
+        }
+
+        }
+
+    </section>
+
+    <!-- Price Filter -->
+
+    <section class="filter-section">
+
+        <button type="button" class="filter-heading" [attr.aria-expanded]="isExpanded('price')"
+            (click)="toggleSection('price')">
+            <span>Price Range</span>
+
+            <app-icon name="chevron-down" [size]="16" [class.rotated]="!isExpanded('price')" />
+        </button>
+
+        @if (isExpanded('price')) {
+
+        <form class="price-form" (submit)="$event.preventDefault();
+          applyPrice(minPrice.value, maxPrice.value)">
+
+            <div class="price-inputs">
+
+                <label>
+
+                    <span>Min (৳)</span>
+
+                    <input #minPrice type="number" min="0" step="0.01" placeholder="0"
+                        [value]="filters().minPrice ?? ''" />
+
+                </label>
+
+                <label>
+
+                    <span>Max (৳)</span>
+
+                    <input #maxPrice type="number" min="0" step="0.01" placeholder="Any"
+                        [value]="filters().maxPrice ?? ''" />
+
+                </label>
+
+            </div>
+
+            @if (priceError()) {
+
+            <p class="validation-error" role="alert">
+                {{ priceError() }}
+            </p>
+
+            }
+
+            <button type="submit" class="apply-button">
+                Apply Price
+            </button>
+
+        </form>
+
+        }
+
+    </section>
+
+    <!-- Size Filter -->
+
+    @if (options().sizes.length) {
+
+    <section class="filter-section">
+
+        <button type="button" class="filter-heading" [attr.aria-expanded]="isExpanded('sizes')"
+            (click)="toggleSection('sizes')">
+            <span>Size</span>
+
+            <app-icon name="chevron-down" [size]="16" [class.rotated]="!isExpanded('sizes')" />
+        </button>
+
+        @if (isExpanded('sizes')) {
+
+        <div class="size-options">
+
+            @for (size of options().sizes; track size) {
+
+            <button type="button" class="size-button" [class.selected]="isSelected('sizes', size)"
+                [attr.aria-pressed]="isSelected('sizes', size)" (click)="toggleOption('sizes', size)">
+                {{ size }}
+            </button>
+
+            }
+
+        </div>
+
+        }
+
+    </section>
+
+    }
+
+    <!-- Color Filter -->
+
+    @if (options().colors.length) {
+
+    <section class="filter-section">
+
+        <button type="button" class="filter-heading" [attr.aria-expanded]="isExpanded('colors')"
+            (click)="toggleSection('colors')">
+            <span>Color</span>
+
+            <app-icon name="chevron-down" [size]="16" [class.rotated]="!isExpanded('colors')" />
+        </button>
+
+        @if (isExpanded('colors')) {
+
+        <div class="color-options">
+
+            @for (color of options().colors; track color) {
+
+            <button type="button" class="color-button" [class.selected]="isSelected('colors', color)"
+                [attr.aria-pressed]="isSelected('colors', color)" (click)="toggleOption('colors', color)">
+
+                <span class="color-swatch" [style.background-color]="getColor(color)"></span>
+
+                <span>{{ color }}</span>
+
+                @if (isSelected('colors', color)) {
+
+                <span class="selected-mark">✓</span>
+
+                }
+
+            </button>
+
+            }
+
+        </div>
+
+        }
+
+    </section>
+
+    }
+
+    <!-- Brand Filter -->
+
+    @if (options().brands.length) {
+
+    <section class="filter-section">
+
+        <button type="button" class="filter-heading" [attr.aria-expanded]="isExpanded('brands')"
+            (click)="toggleSection('brands')">
+            <span>Brand</span>
+
+            <app-icon name="chevron-down" [size]="16" [class.rotated]="!isExpanded('brands')" />
+        </button>
+
+        @if (isExpanded('brands')) {
+
+        <div class="checkbox-options">
+
+            @for (brand of options().brands; track brand) {
+
+            <label class="checkbox-option">
+
+                <input type="checkbox" [checked]="isSelected('brands', brand)"
+                    (change)="toggleOption('brands', brand)" />
+
+                <span>{{ brand }}</span>
+
+            </label>
+
+            }
+
+        </div>
+
+        }
+
+    </section>
+
+    }
+
+    <!-- Availability -->
+
+    <section class="filter-section">
+
+        <button type="button" class="filter-heading" [attr.aria-expanded]="isExpanded('availability')"
+            (click)="toggleSection('availability')">
+            <span>Availability</span>
+
+            <app-icon name="chevron-down" [size]="16" [class.rotated]="!isExpanded('availability')" />
+        </button>
+
+        @if (isExpanded('availability')) {
+
+        <label class="checkbox-option">
+
+            <input type="checkbox" [checked]="filters().inStock" (change)="setAvailability($event)" />
+
+            <span>In Stock Only</span>
+
+        </label>
+
+        }
+
+    </section>
+
+</aside>

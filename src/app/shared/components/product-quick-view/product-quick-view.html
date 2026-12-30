@@ -1,0 +1,136 @@
+<dialog
+  #quickViewDialog
+  class="quick-view-dialog"
+  aria-label="Product quick view"
+  (close)="onDialogClose()"
+  (click)="onBackdropClick($event)"
+>
+
+  <div class="quick-view-content">
+
+    <button
+      type="button"
+      class="close-button"
+      aria-label="Close quick view"
+      (click)="close()"
+    >
+      <app-icon name="close" [size]="24"/>
+    </button>
+
+    <div class="quick-view-image">
+
+      @if (product().image && !imageFailed()) {
+
+        <img
+          [src]="product().image"
+          [alt]="product().name"
+          width="500"
+          height="600"
+          (error)="imageFailed.set(true)"
+        />
+
+      } @else {
+
+        <app-icon name="bag" [size]="100"/>
+
+      }
+
+    </div>
+
+    <div class="quick-view-information">
+
+      <span class="product-brand">
+        {{ product().brand }}
+      </span>
+
+      <h2>{{ product().name }}</h2>
+
+      <div class="product-prices">
+
+        <strong>
+          {{ product().price | currency:'BDT':'৳':'1.0-2' }}
+        </strong>
+
+        @if (
+          product().originalPrice &&
+          product().originalPrice! > product().price
+        ) {
+
+          <del>
+            {{ product().originalPrice | currency:'BDT':'৳':'1.0-2' }}
+          </del>
+
+        }
+
+      </div>
+
+      <p
+        class="stock-status"
+        [class.out-of-stock]="product().stock === 0"
+      >
+        {{ product().stock > 0 ? 'In Stock' : 'Out of Stock' }}
+      </p>
+
+      @if (product().description) {
+
+        <p class="product-description">
+          {{ product().description }}
+        </p>
+
+      }
+
+      @if (product().sizes?.length) {
+
+        <div class="option-section">
+
+          <h3>Available Sizes</h3>
+
+          <div class="option-list">
+
+            @for (size of product().sizes; track size) {
+
+              <span>{{ size }}</span>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+      @if (product().colors?.length) {
+
+        <div class="option-section">
+
+          <h3>Available Colors</h3>
+
+          <div class="option-list">
+
+            @for (color of product().colors; track color) {
+
+              <span>{{ color }}</span>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+      <a
+        class="details-button"
+        [routerLink]="['/product', product().slug]"
+        (click)="close()"
+      >
+        View Full Details
+
+        <app-icon name="arrow-right" [size]="18"/>
+      </a>
+
+    </div>
+
+  </div>
+
+</dialog>

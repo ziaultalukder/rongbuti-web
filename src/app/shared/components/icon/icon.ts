@@ -38,7 +38,8 @@ export type IconName =
   | 'phone'
   | 'map-pin'
   | 'clock'
-  | 'arrow-up';
+  | 'arrow-up'
+  | 'eye';
 
 @Component({
   selector: 'app-icon',

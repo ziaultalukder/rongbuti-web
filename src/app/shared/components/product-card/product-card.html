@@ -1,0 +1,232 @@
+<article class="product-card">
+
+  <div class="product-media">
+
+    <!-- Product Image -->
+
+    <a
+      class="product-image"
+      [routerLink]="['/product', product().slug]"
+      [attr.aria-label]="product().name"
+    >
+
+      @if (isImageAvailable(primaryImage())) {
+
+        <img
+          class="primary-image"
+          [src]="primaryImage()"
+          [alt]="product().name"
+          width="400"
+          height="500"
+          loading="lazy"
+          (error)="markImageFailed(primaryImage())"
+        />
+
+        @if (isImageAvailable(secondaryImage())) {
+
+          <img
+            class="secondary-image"
+            [src]="secondaryImage()"
+            alt=""
+            width="400"
+            height="500"
+            loading="lazy"
+            (error)="markImageFailed(secondaryImage())"
+          />
+
+        }
+
+      } @else {
+
+        <app-icon name="bag" [size]="64"/>
+
+      }
+
+    </a>
+
+    <!-- Badges -->
+
+    <div class="product-badges">
+
+      @if (product().isNew) {
+
+        <span class="new-badge">NEW</span>
+
+      }
+
+      @if (discount() > 0) {
+
+        <span class="discount-badge">
+          -{{ discount() }}%
+        </span>
+
+      }
+
+    </div>
+
+    <!-- Wishlist -->
+
+    <button
+      type="button"
+      class="wishlist-button"
+      [class.selected]="isWishlisted()"
+      [disabled]="!wishlist.ready()"
+      [attr.aria-pressed]="isWishlisted()"
+      [attr.aria-label]="
+        isWishlisted()
+          ? 'Remove from wishlist'
+          : 'Add to wishlist'
+      "
+      (click)="toggleWishlist()"
+    >
+
+      <app-icon name="heart" [size]="20"/>
+
+    </button>
+
+    <!-- Quick View -->
+
+    <button
+      type="button"
+      class="quick-view-button"
+      (click)="openQuickView()"
+    >
+
+      <app-icon name="eye" [size]="17"/>
+
+      <span>Quick View</span>
+
+    </button>
+
+    @if (product().stock === 0) {
+
+      <span class="sold-out">
+        Sold Out
+      </span>
+
+    }
+
+  </div>
+
+  <!-- Product Information -->
+
+  <div class="product-content">
+
+    <span class="product-brand">
+      {{ product().brand }}
+    </span>
+
+    <h3 class="product-name">
+
+      <a [routerLink]="['/product', product().slug]">
+        {{ product().name }}
+      </a>
+
+    </h3>
+
+    <!-- Prices -->
+
+    <div class="product-prices">
+
+      <strong class="current-price">
+        {{ product().price | currency:'BDT':'৳':'1.0-2' }}
+      </strong>
+
+      @if (discount() > 0) {
+
+        <del class="original-price">
+          {{ product().originalPrice | currency:'BDT':'৳':'1.0-2' }}
+        </del>
+
+      }
+
+    </div>
+
+    <!-- Color Swatches -->
+
+    @if (product().colors?.length) {
+
+      <div
+        class="product-colors"
+        aria-label="Available colors"
+      >
+
+        @for (
+          color of product().colors?.slice(0, 5);
+          track color
+        ) {
+
+          <span
+            class="color-swatch"
+            [style.background-color]="getColor(color)"
+            [attr.title]="color"
+            [attr.aria-label]="color"
+            role="img"
+          ></span>
+
+        }
+
+        @if ((product().colors?.length ?? 0) > 5) {
+
+          <span class="more-colors">
+            +{{ product().colors!.length - 5 }}
+          </span>
+
+        }
+
+      </div>
+
+    }
+
+    <!-- Stock -->
+
+    <p
+      class="stock-status"
+      [class.out-of-stock]="product().stock === 0"
+    >
+
+      <span class="stock-dot"></span>
+
+      {{ product().stock > 0 ? 'In Stock' : 'Out of Stock' }}
+
+    </p>
+
+    @if (wishlist.persistenceFailed() && isWishlisted()) {
+
+      <p class="wishlist-warning">
+        Wishlist changes may not be saved.
+      </p>
+
+    }
+
+    <!-- Product Details -->
+
+    <a
+      class="product-button"
+      [routerLink]="['/product', product().slug]"
+    >
+
+      {{
+        hasVariants() && product().stock > 0
+          ? 'Select Options'
+          : 'View Product'
+      }}
+
+      <app-icon name="arrow-right" [size]="16"/>
+
+    </a>
+
+  </div>
+
+</article>
+
+<!-- Quick View Modal -->
+
+@if (quickViewOpen()) {
+
+  <app-product-quick-view
+    [product]="product()"
+    (closed)="closeQuickView()"
+  />
+
+}

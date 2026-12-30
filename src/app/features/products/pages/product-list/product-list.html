@@ -1,0 +1,236 @@
+<section class="container product-list-page">
+
+    <!-- Breadcrumb -->
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+
+        <a routerLink="/">Home</a>
+
+        <app-icon name="chevron-right" [size]="13" />
+
+        <a routerLink="/products">Products</a>
+
+        @if (categorySlug() || mode() !== 'all') {
+
+        <app-icon name="chevron-right" [size]="13" />
+
+        <span aria-current="page">
+            {{ pageTitle() }}
+        </span>
+
+        }
+
+    </nav>
+
+    <!-- Page Heading -->
+
+    <section class="category-banner" [style.background-color]="categoryBanner().background"
+        aria-labelledby="collection-title">
+
+        <div class="banner-content">
+
+            <span class="banner-eyebrow">
+                DISCOVER OUR COLLECTION
+            </span>
+
+            <h1 id="collection-title">
+                {{ pageTitle() }}
+            </h1>
+
+            <p>
+                Discover our collection of products.
+            </p>
+
+        </div>
+
+        <div class="banner-visual" aria-hidden="true">
+
+            <div class="banner-decoration">
+
+                <app-icon name="bag" [size]="100" />
+
+            </div>
+
+            @if (categoryBanner().image) {
+
+            @for (image of [categoryBanner().image]; track image) {
+
+            <img class="category-banner-image" [src]="image" alt="" width="1200" height="300"
+                (error)="onBannerImageError($event)" />
+
+            }
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Mobile Filter Toggle -->
+
+    <button type="button" class="mobile-filter-button" [attr.aria-expanded]="filterOpen()"
+        aria-controls="product-filter-panel" (click)="toggleFilters()">
+
+        <app-icon name="menu" [size]="18" />
+
+        {{ filterOpen() ? 'Hide Filters' : 'Show Filters' }}
+
+        @if (activeFilters().length) {
+
+        <span class="filter-count">
+            {{ activeFilters().length }}
+        </span>
+
+        }
+
+    </button>
+
+    <!-- Listing Layout -->
+
+    <div class="listing-layout">
+
+        <!-- Sidebar -->
+
+        <div id="product-filter-panel" class="sidebar" [class.mobile-open]="filterOpen()">
+
+            <app-product-filter [filters]="filters()" [options]="filterOptions()" (filterChange)="updateFilters($event)"
+                (resetFilters)="resetFilters()" />
+
+        </div>
+
+        <!-- Product Content -->
+
+        <div class="listing-content">
+
+            <!-- Toolbar -->
+
+            <div class="listing-toolbar">
+
+                <span class="result-count" aria-live="polite">
+
+                    <strong>{{ productCount() }}</strong>
+                    products found
+
+                </span>
+
+                <div class="sorting-control">
+
+                    <label for="product-sort">
+                        Sort by:
+                    </label>
+
+                    <select id="product-sort" [value]="filters().sort" (change)="changeSort($event)">
+
+                        @for (
+                        option of sortOptions;
+                        track option.value
+                        ) {
+
+                        <option [value]="option.value">
+                            {{ option.label }}
+                        </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- Active Filters -->
+
+            @if (activeFilters().length) {
+
+            <div class="active-filters">
+
+                <span class="active-filter-label">
+                    Active Filters:
+                </span>
+
+                @for (
+                filter of activeFilters();
+                track filter.key
+                ) {
+
+                <button type="button" class="filter-tag" [attr.aria-label]="'Remove ' + filter.label"
+                    (click)="removeFilter(filter.key)">
+
+                    <span>{{ filter.label }}</span>
+
+                    <app-icon name="close" [size]="14" />
+
+                </button>
+
+                }
+
+                <button type="button" class="clear-filter-button" (click)="resetFilters()">
+                    Clear All
+                </button>
+
+            </div>
+
+            }
+
+            <!-- Product Grid -->
+
+            @if (products().length) {
+
+            <div class="product-grid">
+
+                @for (
+                product of products();
+                track product.id
+                ) {
+
+                <app-product-card [product]="product" />
+
+                }
+
+            </div>
+
+            } @else {
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+
+                    <app-icon name="search" [size]="48" />
+
+                </div>
+
+                <h2>No products found</h2>
+
+                @if (activeFilters().length) {
+
+                <p>
+                    Try adjusting your filters
+                    to find more products.
+                </p>
+
+                <button type="button" class="browse-button" (click)="resetFilters()">
+                    Clear All Filters
+                </button>
+
+                } @else {
+
+                <p>
+                    There are currently no products
+                    in this collection.
+                </p>
+
+                <a routerLink="/products" class="browse-button">
+                    Browse All Products
+                </a>
+
+                }
+
+            </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</section>

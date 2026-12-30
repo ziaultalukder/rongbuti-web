@@ -1,0 +1,629 @@
+<section class="container product-details-page">
+
+    @if (product(); as item) {
+
+    <!-- Breadcrumb -->
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+
+        <a routerLink="/">Home</a>
+
+        <app-icon name="chevron-right" [size]="13" />
+
+        <a routerLink="/products">Products</a>
+
+        <app-icon name="chevron-right" [size]="13" />
+
+        <span aria-current="page">
+            {{ item.name }}
+        </span>
+
+    </nav>
+
+    <!-- Product Details -->
+
+    <div class="product-layout">
+
+        <!-- Image Gallery -->
+
+        <section class="product-gallery" aria-label="Product images">
+
+            <div class="main-image">
+
+                @if (isImageAvailable(activeImage())) {
+
+                <div class="image-zoom-container" (mousemove)="onImageMouseMove($event)"
+                    (mouseleave)="resetImageZoom()">
+
+                    <img class="zoomable-image" [class.zoomed]="imageZoomed()" [style.transform-origin]="zoomOrigin()"
+                        [src]="activeImage()" [alt]="item.name" width="600" height="750" fetchpriority="high"
+                        (error)="markImageFailed(activeImage())" />
+
+                </div>
+
+                } @else {
+
+                <app-icon name="bag" [size]="120" />
+
+                }
+
+                <!-- Badges -->
+
+                <div class="product-badges">
+
+                    @if (item.isNew) {
+
+                    <span class="new-badge">NEW</span>
+
+                    }
+
+                    @if (discount() > 0) {
+
+                    <span class="discount-badge">
+                        -{{ discount() }}%
+                    </span>
+
+                    }
+
+                </div>
+
+                <!-- Wishlist -->
+
+                <button type="button" class="wishlist-button" [class.selected]="isWishlisted()"
+                    [disabled]="!wishlist.ready()" [attr.aria-pressed]="isWishlisted()" [attr.aria-label]="
+              isWishlisted()
+                ? 'Remove from wishlist'
+                : 'Add to wishlist'
+            " (click)="toggleWishlist()">
+
+                    <app-icon name="heart" [size]="24" />
+
+                </button>
+
+                <!-- Gallery Arrows -->
+
+                @if (images().length > 1) {
+
+                <button type="button" class="gallery-arrow previous" aria-label="Previous image"
+                    (click)="previousImage()">
+
+                    <app-icon name="chevron-left" [size]="22" />
+
+                </button>
+
+                <button type="button" class="gallery-arrow next" aria-label="Next image" (click)="nextImage()">
+
+                    <app-icon name="chevron-right" [size]="22" />
+
+                </button>
+
+                }
+
+            </div>
+
+            <!-- Thumbnails -->
+
+            @if (images().length > 1) {
+
+            <div class="thumbnail-list">
+
+                @for (
+                image of images();
+                track image;
+                let index = $index
+                ) {
+
+                <button type="button" class="thumbnail" [class.active]="
+                  selectedImageIndex() === index
+                " [attr.aria-pressed]="
+                  selectedImageIndex() === index
+                " [attr.aria-label]="
+                  'View image ' + (index + 1)
+                " (click)="selectImage(index)">
+
+                    @if (isImageAvailable(image)) {
+
+                    <img [src]="image" alt="" width="90" height="90" loading="lazy" (error)="markImageFailed(image)" />
+
+                    } @else {
+
+                    <app-icon name="bag" [size]="30" />
+
+                    }
+
+                </button>
+
+                }
+
+            </div>
+
+            }
+
+        </section>
+
+        <!-- Product Information -->
+
+        <section class="product-information">
+
+            <span class="product-brand">
+                {{ item.brand ?? 'Rongbuti' }}
+            </span>
+
+            <h1>{{ item.name }}</h1>
+
+            @if (item.sku) {
+
+            <p class="product-sku">
+                SKU: {{ item.sku }}
+            </p>
+
+            }
+
+            <!-- Pricing -->
+
+            <div class="product-prices">
+
+                <strong class="current-price">
+
+                    {{ item.price | currency:'BDT':'৳':'1.0-2' }}
+
+                </strong>
+
+                @if (discount() > 0) {
+
+                <del class="original-price">
+
+                    {{ item.originalPrice | currency:'BDT':'৳':'1.0-2' }}
+
+                </del>
+
+                <span class="saving-label">
+
+                    Save
+                    {{
+                    (item.originalPrice ?? 0) - item.price
+                    | currency:'BDT':'৳':'1.0-2'
+                    }}
+
+                </span>
+
+                }
+
+            </div>
+
+            <!-- Stock -->
+
+            <div class="stock-status" [class.out-of-stock]="item.stock <= 0">
+
+                <span class="stock-dot"></span>
+
+                {{ item.stock > 0 ? 'In Stock' : 'Out of Stock' }}
+
+            </div>
+
+            @if (item.description) {
+
+            <p class="short-description">
+
+                {{ item.description }}
+
+            </p>
+
+            }
+
+            <!-- Color Selection -->
+
+            @if (item.colors?.length) {
+
+            <div class="option-section">
+
+                <div class="option-heading">
+
+                    <h2>Color</h2>
+
+                    <span>
+                        {{ selectedColor() || 'Select color' }}
+                    </span>
+
+                </div>
+
+                <div class="color-options">
+
+                    @for (color of item.colors; track color) {
+
+                    <button type="button" class="color-button" [class.selected]="
+                    selectedColor() === color
+                  " [attr.aria-pressed]="
+                    selectedColor() === color
+                  " [attr.aria-label]="color" [attr.title]="color" (click)="selectColor(color)">
+
+                        <span class="color-swatch" [style.background-color]="
+                      getColor(color)
+                    "></span>
+
+                    </button>
+
+                    }
+
+                </div>
+
+            </div>
+
+            }
+
+            <!-- Size Selection -->
+
+            @if (item.sizes?.length) {
+
+            <div class="option-section">
+
+                <div class="option-heading">
+
+                    <h2>Size</h2>
+
+                    <span>
+                        {{ selectedSize() || 'Select size' }}
+                    </span>
+
+                </div>
+
+                <div class="size-options">
+
+                    @for (size of item.sizes; track size) {
+
+                    <button type="button" class="size-button" [class.selected]="selectedSize() === size"
+                        [attr.aria-pressed]="selectedSize() === size" (click)="selectSize(size)">
+
+                        {{ size }}
+
+                    </button>
+
+                    }
+
+                </div>
+
+                <button type="button" class="size-guide-link" (click)="selectTab('size-guide')">
+                    View Size Guide
+                </button>
+
+            </div>
+
+            }
+
+            <!-- Quantity -->
+
+            <div class="option-section">
+
+                <h2>Quantity</h2>
+
+                <div class="quantity-control">
+
+                    <button type="button" aria-label="Decrease quantity" [disabled]="quantity() <= 1"
+                        (click)="decreaseQuantity()">
+
+                        <app-icon name="minus" [size]="18" />
+
+                    </button>
+
+                    <span aria-live="polite">
+                        {{ quantity() }}
+                    </span>
+
+                    <button type="button" aria-label="Increase quantity" [disabled]="quantity() >= maximumQuantity()"
+                        (click)="increaseQuantity()">
+
+                        <app-icon name="plus" [size]="18" />
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Total -->
+
+            <div class="total-price">
+
+                <span>Total Price</span>
+
+                <strong>
+
+                    {{ totalPrice() | currency:'BDT':'৳':'1.0-2' }}
+
+                </strong>
+
+            </div>
+
+            <!-- Action Buttons -->
+
+            <div class="purchase-actions">
+
+                <button type="button" class="add-cart-button" [disabled]="
+              item.stock <= 0 || !cart.ready()
+            " (click)="addToCart()">
+
+                    <app-icon name="cart" [size]="21" />
+
+                    Add to Cart
+
+                </button>
+
+                <button type="button" class="buy-now-button" [disabled]="
+              item.stock <= 0 || !cart.ready()
+            " (click)="buyNow()">
+
+                    Buy Now
+
+                    <app-icon name="arrow-right" [size]="18" />
+
+                </button>
+
+            </div>
+
+            <!-- Response Message -->
+
+            <div aria-live="polite">
+
+                @if (message()) {
+
+                <div class="response-message" [class.error]="messageType() === 'error'"
+                    [class.success]="messageType() === 'success'">
+
+                    <app-icon [name]="
+                  messageType() === 'success'
+                    ? 'check-circle'
+                    : 'alert-circle'
+                " [size]="20" />
+
+                    <span>{{ message() }}</span>
+
+                </div>
+
+                }
+
+            </div>
+
+            <!-- Customer Support -->
+
+            <div class="product-support">
+
+                <app-icon name="headphones" [size]="22" />
+
+                <span>Need help with this product?</span>
+
+                <a routerLink="/support">
+                    Contact Support
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Product Information Tabs -->
+
+    <section class="product-tabs">
+
+        <nav class="tab-navigation" aria-label="Product information">
+
+            @for (tab of tabs; track tab.key) {
+
+            <button type="button" class="tab-button" [class.active]="activeTab() === tab.key"
+                [attr.aria-pressed]="activeTab() === tab.key" (click)="selectTab(tab.key)">
+
+                {{ tab.label }}
+
+            </button>
+
+            }
+
+        </nav>
+
+        <div class="tab-content">
+
+            @switch (activeTab()) {
+
+            @case ('description') {
+
+            <h2>Product Description</h2>
+
+            <p>
+
+                {{
+                item.description ??
+                'Product description will be available soon.'
+                }}
+
+            </p>
+
+            @if (item.careInstructions) {
+
+            <h3>Care Instructions</h3>
+
+            <p>{{ item.careInstructions }}</p>
+
+            }
+
+            }
+
+            @case ('specifications') {
+
+            <h2>Product Specifications</h2>
+
+            <dl class="specification-list">
+
+                <div>
+
+                    <dt>Brand</dt>
+
+                    <dd>{{ item.brand ?? 'Rongbuti' }}</dd>
+
+                </div>
+
+                @if (item.sku) {
+
+                <div>
+
+                    <dt>SKU</dt>
+
+                    <dd>{{ item.sku }}</dd>
+
+                </div>
+
+                }
+
+                @for (
+                specification of item.specifications;
+                track $index
+                ) {
+
+                <div>
+
+                    <dt>{{ specification.label }}</dt>
+
+                    <dd>{{ specification.value }}</dd>
+
+                </div>
+
+                }
+
+            </dl>
+
+            }
+
+            @case ('size-guide') {
+
+            <h2>Size Guide</h2>
+
+            @if (item.sizeGuide?.length) {
+
+            <div class="table-wrapper">
+
+                <table class="size-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th scope="col">Size</th>
+
+                            <th scope="col">Chest</th>
+
+                            <th scope="col">Length</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (
+                        size of item.sizeGuide;
+                        track size.size
+                        ) {
+
+                        <tr>
+
+                            <td>{{ size.size }}</td>
+
+                            <td>{{ size.chest ?? '-' }}</td>
+
+                            <td>{{ size.length ?? '-' }}</td>
+
+                        </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            } @else {
+
+            <p>
+                Detailed size measurements
+                are not available yet.
+            </p>
+
+            }
+
+            }
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Related Products -->
+
+    @if (relatedProducts().length) {
+
+    <section class="related-products">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>Related Products</h2>
+
+                <p>You may also like these products.</p>
+
+            </div>
+
+            <a routerLink="/products">
+
+                View All
+
+                <app-icon name="arrow-right" [size]="17" />
+
+            </a>
+
+        </div>
+
+        <div class="related-grid">
+
+            @for (
+            product of relatedProducts();
+            track product.id
+            ) {
+
+            <app-product-card [product]="product" />
+
+            }
+
+        </div>
+
+    </section>
+
+    }
+
+    } @else {
+
+    <!-- Product Not Found -->
+
+    <div class="not-found">
+
+        <app-icon name="bag" [size]="80" />
+
+        <h1>Product Not Found</h1>
+
+        <p>
+            This product is unavailable or
+            may have been removed.
+        </p>
+
+        <a routerLink="/products" class="browse-button">
+
+            Browse Products
+
+        </a>
+
+    </div>
+
+    }
+
+</section>

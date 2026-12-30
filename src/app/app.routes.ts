@@ -5,6 +5,12 @@ const placeholder = () =>
         './shared/components/placeholder-page/placeholder-page'
     ).then(m => m.PlaceholderPage);
 
+const productList = () =>
+    import('./features/products/pages/product-list/product-list')
+        .then(m => m.ProductList);
+
+
+
 export const routes: Routes = [
     {
         path: '',
@@ -13,6 +19,65 @@ export const routes: Routes = [
                 .then(m => m.MainLayout),
 
         children: [
+            {
+                path: 'products',
+                title: 'All Products | Rongbuti',
+                loadComponent: productList,
+                data: {
+                    title: 'All Products'
+                }
+            },
+            {
+                path: 'product/:slug',
+                title: 'Product Details | Rongbuti',
+
+                loadComponent: () =>
+                    import(
+                        './features/products/pages/product-details/product-details'
+                    ).then(m => m.ProductDetails)
+            },
+            {
+                path: 'fashion',
+                title: 'Fashion | Rongbuti',
+                loadComponent: productList,
+                data: {
+                    categorySlug: 'fashion'
+                }
+            },
+            {
+                path: 'electronics',
+                title: 'Electronics | Rongbuti',
+                loadComponent: productList,
+                data: {
+                    categorySlug: 'electronics'
+                }
+            },
+            {
+                path: 'new-arrivals',
+                title: 'New Arrivals | Rongbuti',
+                loadComponent: productList,
+                data: {
+                    title: 'New Arrivals',
+                    mode: 'new-arrivals'
+                }
+            },
+            {
+                path: 'offers',
+                title: 'Special Offers | Rongbuti',
+                loadComponent: productList,
+                data: {
+                    title: 'Special Offers',
+                    mode: 'offers'
+                }
+            },
+            {
+                path: 'product/:slug',
+                title: 'Product Details | Rongbuti',
+                loadComponent: placeholder,
+                data: {
+                    title: 'Product Details'
+                }
+            },
             {
                 path: '',
                 pathMatch: 'full',
@@ -84,11 +149,6 @@ export const routes: Routes = [
                 data: { title: 'Help & Support' }
             },
             {
-                path: '**',
-                loadComponent: placeholder,
-                data: { title: 'Page Not Found' }
-            },
-            {
                 path: 'about',
                 title: 'About Us | Rongbuti',
                 loadComponent: placeholder,
@@ -155,6 +215,11 @@ export const routes: Routes = [
                 data: {
                     title: 'Privacy Policy'
                 }
+            },
+            {
+                path: '**',
+                loadComponent: placeholder,
+                data: { title: 'Page Not Found' }
             }
         ]
     }
