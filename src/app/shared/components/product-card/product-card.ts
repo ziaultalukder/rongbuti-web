@@ -66,6 +66,7 @@ export class ProductCard {
 
   readonly hasVariants = computed(() =>
 
+    this.product().productDetails !== undefined ||
     !!this.product().sizes?.length ||
     !!this.product().colors?.length
 

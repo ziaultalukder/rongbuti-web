@@ -49,3 +49,32 @@ export interface ProductColorVariant {
     readonly productVariants: readonly ProductSizeVariant[];
 
 }
+
+// Shared by the product page and cart so both use the same selling-price rule.
+// Date-only/offset-free API timestamps follow the existing Date.parse behavior.
+// Prefer explicit timezone offsets in the production API.
+export function getVariantSellingPrice(
+    variant: ProductSizeVariant,
+    now = Date.now()
+): number {
+    const discount = variant.discountPrice;
+    if (
+        discount == null ||
+        !Number.isFinite(discount) ||
+        discount <= 0 ||
+        discount >= variant.regularPrice
+    ) {
+        return variant.regularPrice;
+    }
+
+    const start = variant.discountStartDate
+        ? Date.parse(variant.discountStartDate)
+        : -Infinity;
+    const end = variant.discountEndDate
+        ? Date.parse(variant.discountEndDate)
+        : Infinity;
+
+    return now >= start && now <= end
+        ? discount
+        : variant.regularPrice;
+}

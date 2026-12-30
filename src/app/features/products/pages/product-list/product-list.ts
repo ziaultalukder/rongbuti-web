@@ -97,7 +97,7 @@ export class ProductList {
 
   readonly filterOpen = signal(false);
 
-  readonly sortOptions: readonly {
+  private readonly collectionSortOptions: readonly {
     value: ProductSort;
     label: string;
   }[] = [
@@ -138,6 +138,48 @@ export class ProductList {
   readonly mode = computed<string>(() =>
     this.routeData()['mode'] ?? 'all'
   );
+
+  readonly isSearch = computed(() => this.mode() === 'search');
+
+  readonly searchQuery = computed(() =>
+    (this.queryParams().get('q') ?? '').trim()
+  );
+
+  readonly sortOptions = computed(() => this.isSearch()
+    ? [{ value: 'relevance' as const, label: 'Best Match' }, ...this.collectionSortOptions]
+    : this.collectionSortOptions);
+
+  private readonly defaultSort = computed<ProductSort>(() =>
+    this.isSearch() ? 'relevance' : 'latest'
+  );
+
+  readonly searchCategories = computed(() =>
+    [...new Set(this.baseProducts().flatMap(product => product.categorySlugs ?? []))]
+      .sort((a, b) => a.localeCompare(b))
+  );
+
+  readonly searchCategory = computed(() => {
+    const slug = this.queryParams().get('category') ?? '';
+    return this.isSearch() && this.searchCategories().includes(slug) ? slug : '';
+  });
+
+  categoryLabel(slug: string): string {
+    return this.categoryService.findBySlug(slug)?.name ??
+      slug.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  }
+
+  changeCategory(event: Event): void {
+    const slug = (event.target as HTMLSelectElement).value;
+    this.setCategory(slug);
+  }
+
+  private setCategory(slug: string): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { category: slug || null, page: null },
+      queryParamsHandling: 'merge'
+    });
+  }
 
   readonly categoryBanner = computed(() => {
 
@@ -196,6 +238,9 @@ export class ProductList {
 
     switch (this.mode()) {
 
+      case 'search':
+        return this.productService.search(this.searchQuery());
+
       case 'new-arrivals':
         return this.productService
           .getNewArrivals();
@@ -228,7 +273,10 @@ export class ProductList {
 
   readonly products = computed(() =>
     this.productService.applyFilters(
-      this.baseProducts(),
+      this.searchCategory()
+        ? this.baseProducts().filter(product =>
+            product.categorySlugs?.includes(this.searchCategory()))
+        : this.baseProducts(),
       this.filters()
     )
   );
@@ -236,6 +284,30 @@ export class ProductList {
   readonly productCount = computed(() =>
     this.products().length
   );
+
+  readonly pageSize = 12;
+  readonly pageCount = computed(() =>
+    Math.max(1, Math.ceil(this.productCount() / this.pageSize))
+  );
+  readonly currentPage = computed(() => {
+    const page = Number(this.queryParams().get('page') ?? '1');
+    return Number.isSafeInteger(page) && page >= 1
+      ? Math.min(page, this.pageCount()) : 1;
+  });
+  readonly visibleProducts = computed(() => {
+    if (!this.isSearch()) return this.products();
+    const offset = (this.currentPage() - 1) * this.pageSize;
+    return this.products().slice(offset, offset + this.pageSize);
+  });
+
+  changePage(page: number): void {
+    if (page < 1 || page > this.pageCount()) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: page === 1 ? null : page },
+      queryParamsHandling: 'merge'
+    });
+  }
 
   /* Active filter tags */
 
@@ -245,6 +317,9 @@ export class ProductList {
       const filters = this.filters();
 
       const tags: ActiveProductFilter[] = [];
+      if (this.searchCategory()) {
+        tags.push({ key: 'category', label: this.categoryLabel(this.searchCategory()) });
+      }
 
       if (filters.minPrice !== null) {
 
@@ -303,7 +378,8 @@ export class ProductList {
   }
 
   updateFilters(
-    changes: Partial<ProductFilters>
+    changes: Partial<ProductFilters>,
+    clearCategory = false
   ): void {
 
     const next: ProductFilters = {
@@ -337,11 +413,12 @@ export class ProductList {
           ? '1'
           : null,
 
-        sort: next.sort !== 'latest'
+        sort: next.sort !== this.defaultSort()
           ? next.sort
           : null,
 
-        page: null
+        page: null,
+        ...(clearCategory ? { category: null } : {})
       },
 
       queryParamsHandling: 'merge'
@@ -367,13 +444,19 @@ export class ProductList {
   resetFilters(): void {
 
     this.updateFilters(
-      DEFAULT_PRODUCT_FILTERS
+      { ...DEFAULT_PRODUCT_FILTERS, sort: this.defaultSort() },
+      this.isSearch()
     );
   }
 
   removeFilter(key: string): void {
 
     const filters = this.filters();
+
+    if (key === 'category') {
+      this.setCategory('');
+      return;
+    }
 
     if (key === 'minPrice') {
 
@@ -485,7 +568,7 @@ export class ProductList {
 
       sort: this.isValidSort(sort)
         ? sort
-        : 'latest'
+        : this.defaultSort()
     };
   }
 
@@ -533,7 +616,7 @@ export class ProductList {
     value: string | null
   ): value is ProductSort {
 
-    return this.sortOptions.some(
+    return this.sortOptions().some(
       option => option.value === value
     );
   }

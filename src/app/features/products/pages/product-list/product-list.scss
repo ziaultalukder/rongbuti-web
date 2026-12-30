@@ -551,3 +551,17 @@
         opacity: 0.55;
     }
 }
+.search-heading { overflow-wrap: anywhere; }
+.pagination {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 12px; margin-top: 24px;
+    color: var(--color-text-secondary); font-size: 13px;
+    button {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 9px 14px; background: var(--color-surface);
+        color: var(--color-primary); border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        &:disabled { opacity: .45; }
+        &:hover:not(:disabled) { background: var(--color-accent); }
+    }
+}

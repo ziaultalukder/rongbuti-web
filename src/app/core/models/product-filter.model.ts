@@ -1,4 +1,5 @@
 export type ProductSort =
+  | 'relevance'
   | 'latest'
   | 'price-asc'
   | 'price-desc'

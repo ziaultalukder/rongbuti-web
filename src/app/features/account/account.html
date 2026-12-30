@@ -1,0 +1,252 @@
+<section class="container account-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><app-icon name="chevron-right" [size]="13" />
+    @if (view() !== 'overview') {
+      <a routerLink="/account">My Account</a><app-icon name="chevron-right" [size]="13" />
+    }
+    <span aria-current="page">{{ view() === 'overview' ? 'My Account' : title() }}</span>
+  </nav>
+
+  <header class="page-heading">
+    <div><h1>My Account</h1><p>Manage your profile and orders.</p></div>
+    <a routerLink="/products" class="text-link">Continue Shopping</a>
+  </header>
+  <p class="demo-note">Demo account only. Changes and new demo orders stay in this tab until refresh. No customer account is authenticated.</p>
+
+  <div class="account-layout">
+    <aside class="account-card sidebar" aria-label="Account navigation">
+      <div class="identity">
+        <div class="avatar">{{ initials() }}</div>
+        <div><strong>{{ demo.profile().fullName }}</strong><small>{{ demo.profile().mobile }}</small></div>
+      </div>
+      <nav class="account-nav">
+        @for (item of nav; track item.path) {
+          <a [routerLink]="item.path" [class.active]="isActive(item.view)"
+            [attr.aria-current]="isActive(item.view) ? 'page' : null">
+            {{ item.label }}<app-icon name="chevron-right" [size]="15" />
+          </a>
+        }
+        <a routerLink="/order-tracking">Track Order<app-icon name="chevron-right" [size]="15" /></a>
+        <button type="button" class="logout" (click)="exitDemo()">Logout (Demo)</button>
+      </nav>
+    </aside>
+
+    <div class="account-content">
+      @if (notice(); as message) {
+        <div class="message" [class.error]="message.type === 'error'" role="status">{{ message.text }}</div>
+      }
+
+      @if (view() === 'overview') {
+        <section class="account-card intro">
+          <div>
+            <h2>Hello, {{ demo.profile().fullName }}</h2>
+            <p>Review your recent orders and account details.</p>
+          </div>
+          <a routerLink="/account/profile" class="outline-button">Edit Profile</a>
+        </section>
+        <div class="stat-grid">
+          <a routerLink="/account/orders" class="account-card stat"><span>Total Orders</span><strong>{{ demo.orders().length }}</strong></a>
+          <a routerLink="/account/orders" class="account-card stat"><span>Active Orders</span><strong>{{ activeOrderCount() }}</strong></a>
+          <a routerLink="/account/orders" class="account-card stat"><span>Delivered Orders</span><strong>{{ deliveredCount() }}</strong></a>
+        </div>
+      }
+
+      @if (view() === 'overview' || view() === 'orders') {
+        <section class="account-card">
+          <div class="section-heading">
+            <h2>{{ view() === 'overview' ? 'Recent Orders' : 'My Orders' }}</h2>
+            @if (view() === 'overview') { <a routerLink="/account/orders" class="text-link">View All</a> }
+          </div>
+          @if (view() === 'orders') {
+            <div class="filters">
+              <label class="field"><span>Search orders</span>
+                <input type="search" placeholder="Invoice or product name" [value]="orderSearch()" (input)="searchOrders($event)" />
+              </label>
+              <label class="field"><span>Status</span>
+                <select [value]="statusFilter()" (change)="changeFilter($event)">
+                  <option value="all">All statuses</option>
+                  @for (status of statuses; track status) { <option [value]="status">{{ statusLabels[status] }}</option> }
+                </select>
+              </label>
+            </div>
+          }
+          <div class="order-list">
+            @for (order of (view() === 'overview' ? recentOrders() : filteredOrders()); track order.invoice) {
+              <article class="order-row">
+                <div class="order-summary">
+                  <strong>{{ order.invoice }}</strong>
+                  <small>{{ order.orderDate | date:'dd MMM yyyy':'+0600' }} · {{ itemCount(order) }} item(s)</small>
+                </div>
+                <span class="status" [attr.data-status]="order.status">{{ statusLabels[order.status] }}</span>
+                <strong class="order-total">{{ order.total | currency:'BDT':'৳':'1.0-2' }}</strong>
+                <div class="row-actions">
+                  <a [routerLink]="['/account/orders', order.invoice]" class="text-link">Details</a>
+                  <a routerLink="/order-tracking" [queryParams]="{invoice: order.invoice}" class="text-link">Track</a>
+                </div>
+              </article>
+            } @empty {
+              <div class="empty-state"><app-icon name="bag" [size]="38" /><h3>No matching orders</h3><p>Try a different search or filter.</p></div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (view() === 'overview') {
+        <section class="account-card">
+          <div class="section-heading"><h2>Default Delivery Address</h2><a routerLink="/account/addresses" class="text-link">Manage</a></div>
+          @if (defaultAddress(); as address) {
+            <div class="address-summary">
+              <strong>{{ address.label }} • {{ address.fullName }}</strong>
+              <p>{{ address.address }}, {{ address.area }}, {{ address.district }}, {{ address.division }}</p>
+              <small>{{ address.mobile }}</small>
+            </div>
+          } @else {
+            <p class="muted">No saved addresses yet.</p>
+          }
+        </section>
+      }
+
+      @switch (view()) {
+        @case ('order-detail') {
+          @if (selectedOrder(); as order) {
+            <section class="account-card">
+              <div class="section-heading">
+                <div><h2>{{ order.invoice }}</h2><p class="muted">{{ order.orderDate | date:'dd MMM yyyy':'+0600' }}</p></div>
+                <span class="status" [attr.data-status]="order.status">{{ statusLabels[order.status] }}</span>
+              </div>
+              <div class="detail-top">
+                <a routerLink="/account/orders" class="text-link">← My Orders</a>
+                <a routerLink="/order-tracking" [queryParams]="{invoice: order.invoice}" class="outline-button">Track Order</a>
+              </div>
+              <div class="detail-items">
+                @for (item of order.items; track $index) {
+                  <article class="detail-line">
+                    <div class="item-img">
+                      @if (showImage(item.image)) {
+                        <img [src]="item.image" [alt]="item.name" width="64" height="76" loading="lazy" (error)="imageFailed(item.image)" />
+                      } @else { <app-icon name="bag" [size]="28" /> }
+                    </div>
+                    <div class="item-info">
+                      <h3>{{ item.name }}</h3>
+                      @if (item.color || item.size) { <small>{{ item.color }} {{ item.size }}</small> }
+                      @if (item.sku) { <small>SKU: {{ item.sku }}</small> }
+                      <small>{{ item.price | currency:'BDT':'৳':'1.0-2' }} × {{ item.quantity }}</small>
+                      <small>Variant ID: {{ item.productVariantsId || '—' }}</small>
+                    </div>
+                    <strong>{{ item.totalPrice | currency:'BDT':'৳':'1.0-2' }}</strong>
+                  </article>
+                }
+              </div>
+              <div class="order-detail-bottom">
+                <div><h3>Payment Method</h3><p>{{ order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online payment (preview)' }}</p></div>
+                <div class="totals">
+                  <div><span>Subtotal</span><strong>{{ order.subtotal | currency:'BDT':'৳':'1.0-2' }}</strong></div>
+                  @if (order.discount > 0) { <div><span>Discount</span><strong>−{{ order.discount | currency:'BDT':'৳':'1.0-2' }}</strong></div> }
+                  @if (order.vat > 0) { <div><span>VAT</span><strong>{{ order.vat | currency:'BDT':'৳':'1.0-2' }}</strong></div> }
+                  <div><span>Delivery</span><strong>{{ order.delivery | currency:'BDT':'৳':'1.0-2' }}</strong></div>
+                  <div class="grand-total"><span>Total</span><strong>{{ order.total | currency:'BDT':'৳':'1.0-2' }}</strong></div>
+                </div>
+              </div>
+              <p class="muted">Demo order information only. No live payment or delivery status is connected.</p>
+            </section>
+          } @else {
+            <section class="account-card empty-state"><app-icon name="bag" [size]="42" /><h2>Order not found</h2><p>Return to your demo orders to choose a valid invoice.</p><a routerLink="/account/orders" class="primary-button">View My Orders</a></section>
+          }
+        }
+        @case ('profile') {
+          <section class="account-card">
+            <div class="section-heading"><h2>My Profile</h2></div>
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="form-grid" novalidate>
+              <label class="field full"><span>Full Name *</span>
+                <input formControlName="fullName" autocomplete="name" maxlength="100" [class.invalid]="isInvalid(profileForm.controls.fullName, profileAttempted())" required />
+                @if (isInvalid(profileForm.controls.fullName, profileAttempted())) { <small class="error-text">Enter your full name.</small> }
+              </label>
+              <label class="field"><span>Mobile Number *</span>
+                <input formControlName="mobile" type="tel" autocomplete="tel" maxlength="22" [class.invalid]="isInvalid(profileForm.controls.mobile, profileAttempted())" required />
+                @if (isInvalid(profileForm.controls.mobile, profileAttempted())) { <small class="error-text">Enter a valid Bangladesh mobile number.</small> }
+              </label>
+              <label class="field"><span>Email (Optional)</span>
+                <input formControlName="email" type="email" autocomplete="email" maxlength="150" [class.invalid]="isInvalid(profileForm.controls.email, profileAttempted())" />
+                @if (isInvalid(profileForm.controls.email, profileAttempted())) { <small class="error-text">Enter a valid email.</small> }
+              </label>
+              <div class="full"><button type="submit" class="primary-button">Save Profile</button></div>
+            </form>
+          </section>
+        }
+        @case ('addresses') {
+          <section class="account-card">
+            <div class="section-heading"><h2>Saved Addresses</h2><button type="button" class="outline-button" (click)="openAddress()">+ Add Address</button></div>
+            <div class="address-grid">
+              @for (address of demo.addresses(); track address.id) {
+                <article class="saved-address" [class.default-address]="address.isDefault">
+                  <div class="address-heading"><h3>{{ address.label }}</h3>@if (address.isDefault) { <span class="status" data-status="delivered">Default</span> }</div>
+                  <strong>{{ address.fullName }}</strong>
+                  <p>{{ address.address }}, {{ address.area }}, {{ address.district }}, {{ address.division }}</p>
+                  <small>{{ address.mobile }} @if (address.postcode) { · {{ address.postcode }} }</small>
+                  <div class="row-actions">
+                    <button type="button" class="text-button" (click)="openAddress(address)">Edit</button>
+                    @if (!address.isDefault) { <button type="button" class="text-button" (click)="setDefault(address.id)">Set Default</button> }
+                    <button type="button" class="text-button danger" (click)="requestDelete(address.id)">Remove</button>
+                  </div>
+                  @if (deleteAddressId() === address.id) {
+                    <div class="delete-confirm">
+                      <p>Remove this demo address?</p>
+                      <button type="button" class="text-button danger" (click)="confirmDelete(address.id)">Yes, remove</button>
+                      <button type="button" class="text-button" (click)="cancelDelete()">Cancel</button>
+                    </div>
+                  }
+                </article>
+              } @empty { <p class="muted">No saved addresses. Add a sample address to get started.</p> }
+            </div>
+            @if (addressOpen()) {
+              <div class="address-form">
+                <h3>{{ editingAddressId() === null ? 'Add Address' : 'Edit Address' }}</h3>
+                <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" class="form-grid" novalidate>
+                  <label class="field"><span>Address Label *</span><input formControlName="label" placeholder="Home or Office" maxlength="32" [class.invalid]="isInvalid(addressForm.controls.label, addressAttempted())" required /></label>
+                  <label class="field"><span>Full Name *</span><input formControlName="fullName" autocomplete="name" maxlength="100" [class.invalid]="isInvalid(addressForm.controls.fullName, addressAttempted())" required /></label>
+                  <label class="field"><span>Mobile Number *</span><input type="tel" formControlName="mobile" autocomplete="tel" maxlength="22" [class.invalid]="isInvalid(addressForm.controls.mobile, addressAttempted())" required /></label>
+                  <label class="field"><span>Division *</span>
+                    <select formControlName="division" [class.invalid]="isInvalid(addressForm.controls.division, addressAttempted())" required>
+                      <option value="">Select division</option>@for (division of divisions; track division) { <option [value]="division">{{ division }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span>District *</span>
+                    <select formControlName="district" [class.invalid]="isInvalid(addressForm.controls.district, addressAttempted())" required>
+                      <option value="">Select district</option>@for (district of districts(); track district) { <option [value]="district">{{ district }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span>Upazila / Area *</span>
+                    <select formControlName="area" [class.invalid]="isInvalid(addressForm.controls.area, addressAttempted())" required>
+                      <option value="">Select area</option>@for (area of areas(); track area) { <option [value]="area">{{ area }}</option> }
+                    </select>
+                  </label>
+                  <label class="field full"><span>Street Address *</span><textarea formControlName="address" autocomplete="street-address" rows="3" maxlength="250" [class.invalid]="isInvalid(addressForm.controls.address, addressAttempted())" required></textarea></label>
+                  <label class="field"><span>Postal Code (Optional)</span><input formControlName="postcode" inputmode="numeric" maxlength="4" [class.invalid]="isInvalid(addressForm.controls.postcode, addressAttempted())" /></label>
+                  <div class="full"><p class="muted">Use sample address information only. Location options are demo data.</p></div>
+                  <div class="full row-actions">
+                    <button type="submit" class="primary-button">Save Address</button>
+                    <button type="button" class="outline-button" (click)="cancelAddress()">Cancel</button>
+                  </div>
+                </form>
+              </div>
+            }
+          </section>
+        }
+        @case ('password') {
+          <section class="account-card">
+            <div class="section-heading"><h2>Change Password</h2></div>
+            <p class="muted form-notice">Demo validation only. Please use sample passwords.</p>
+            <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form-grid" novalidate>
+              <label class="field full"><span>Current Password</span><input [type]="showPassword() ? 'text' : 'password'" formControlName="current" autocomplete="current-password" maxlength="128" [class.invalid]="isInvalid(passwordForm.controls.current, passwordAttempted())" required /></label>
+              <label class="field full"><span>New Password</span><input [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" maxlength="128" [class.invalid]="isInvalid(passwordForm.controls.password, passwordAttempted())" required /><small>At least 8 characters, different from current password.</small></label>
+              <label class="field full"><span>Confirm New Password</span><input [type]="showPassword() ? 'text' : 'password'" formControlName="confirmation" autocomplete="new-password" maxlength="128" [class.invalid]="isInvalid(passwordForm.controls.confirmation, passwordAttempted()) || passwordMismatch()" required />
+                @if (passwordMismatch()) { <small class="error-text">Passwords do not match.</small> }
+              </label>
+              <div class="full row-actions"><button type="submit" class="primary-button">Change Demo Password</button><button type="button" class="outline-button" (click)="togglePassword()" [attr.aria-pressed]="showPassword()">{{ showPassword() ? 'Hide' : 'Show' }} Passwords</button></div>
+            </form>
+          </section>
+        }
+      }
+    </div>
+  </div>
+</section>

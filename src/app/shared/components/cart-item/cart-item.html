@@ -20,7 +20,8 @@
 
         @if (
         item().variant.size ||
-        item().variant.color
+        item().variant.color ||
+        item().variant.sku
         ) {
 
         <div class="product-variants">
@@ -34,6 +35,12 @@
             @if (item().variant.color) {
             <span>
                 Color: {{ item().variant.color }}
+            </span>
+            }
+
+            @if (item().variant.sku) {
+            <span class="variant-sku">
+                SKU: {{ item().variant.sku }}
             </span>
             }
 

@@ -1,0 +1,41 @@
+<form class="search-bar" role="search" (submit)="$event.preventDefault(); search()">
+  <app-icon name="search" [size]="21" />
+  <input #searchInput type="search" name="search" [value]="query()"
+    placeholder="What are you looking for?" aria-label="Search products"
+    autocomplete="off" role="combobox" aria-autocomplete="list"
+    [attr.aria-expanded]="show()" [attr.aria-controls]="show() ? 'header-search-results' : null"
+    [attr.aria-activedescendant]="activeId()" (input)="update(searchInput.value)"
+    (focus)="activate()" (click)="activate()" (keydown)="onKeydown($event)" />
+  <button type="submit" class="search-button">Search</button>
+</form>
+@if (show()) {
+  <div class="suggestions">
+    <div class="suggestion-heading" role="status">{{ matches().length }} matching products</div>
+    <div id="header-search-results" role="listbox" aria-label="Product suggestions">
+      @for (product of suggestions(); track product.id; let i = $index) {
+        <div class="suggestion" role="option" [id]="'header-search-result-' + i"
+          [attr.aria-selected]="activeIndex() === i" [class.active]="activeIndex() === i"
+          (mousedown)="$event.preventDefault()" (click)="select(product)">
+          <span class="suggestion-image">
+            @if (imageFor(product) && !failedImages().includes(imageFor(product))) {
+              <img [src]="imageFor(product)" alt="" width="48" height="48"
+                (error)="imageFailed(imageFor(product))" />
+            } @else {
+              <app-icon name="bag" [size]="23" />
+            }
+          </span>
+          <span class="suggestion-info">
+            <strong>{{ product.name }}</strong>
+            <small>{{ product.stock > 0 ? 'In Stock' : 'Out of Stock' }}</small>
+          </span>
+          <strong class="suggestion-price">{{ product.price | currency:'BDT':'৳':'1.0-2' }}</strong>
+        </div>
+      } @empty {
+        <p class="no-suggestions">No matching products. Try a different keyword.</p>
+      }
+    </div>
+    <button type="button" class="all-results" (click)="search()">
+      View all results <app-icon name="arrow-right" [size]="16" />
+    </button>
+  </div>
+}

@@ -2,16 +2,17 @@ import {
   Component,
   HostListener,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 
 import {
-  Router,
   RouterLink,
   RouterLinkActive
 } from '@angular/router';
 
-import { FormsModule } from '@angular/forms';
+import { HeaderSearch } from './components/header-search/header-search';
+import { WishlistService } from '../../core/services/wishlist.service';
 import { Icon } from '../../shared/components/icon/icon';
 import { CategoryService } from '../../core/services/category.service';
 import { CategoryMenu } from './components/category-menu/category-menu';
@@ -32,7 +33,7 @@ type HeaderPanel =
   imports: [
     RouterLink,
     RouterLinkActive,
-    FormsModule,
+    HeaderSearch,
     Icon,
     CategoryMenu,
     CategoryMenuItem,
@@ -43,7 +44,8 @@ type HeaderPanel =
 })
 export class Header {
 
-  private readonly router = inject(Router);
+  private readonly search = viewChild(HeaderSearch);
+  readonly wishlist = inject(WishlistService);
 
   readonly categoryService = inject(CategoryService);
 
@@ -54,8 +56,6 @@ export class Header {
   readonly cartCount = this.cartService.itemCount;
 
   readonly categories = this.categoryService.categories;
-
-  searchQuery = '';
 
   readonly navigation = [
     { label: 'Home', route: '/' },
@@ -75,6 +75,7 @@ export class Header {
         ? null
         : panel;
 
+    this.search()?.dismiss();
     this.activePanel.set(nextPanel);
 
     if (
@@ -88,23 +89,11 @@ export class Header {
   closePanels(): void {
 
     this.activePanel.set(null);
+    this.search()?.dismiss();
   }
 
-  searchProducts(): void {
-
-    const query = this.searchQuery.trim();
-
-    if (!query) {
-      return;
-    }
-
-    this.closePanels();
-
-    void this.router.navigate(['/search'], {
-      queryParams: {
-        q: query
-      }
-    });
+  onSearchOpened(): void {
+    this.activePanel.set(null);
   }
 
   @HostListener('document:keydown.escape')

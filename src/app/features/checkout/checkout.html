@@ -1,0 +1,266 @@
+<section class="container checkout-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <app-icon name="chevron-right" [size]="13" />
+    <a routerLink="/cart">Shopping Cart</a>
+    <app-icon name="chevron-right" [size]="13" />
+    <span aria-current="page">Checkout</span>
+  </nav>
+
+  <header class="page-heading">
+    <div>
+      <h1>Checkout</h1>
+      <p>Complete your order as a guest.</p>
+    </div>
+    <a routerLink="/cart" class="edit-link">Back to Cart</a>
+  </header>
+
+  @if (confirmation(); as order) {
+    <section class="checkout-card confirmation-card" aria-live="polite">
+      <div class="state-icon"><app-icon name="check-circle" [size]="46" /></div>
+      <h2>Demo checkout completed</h2>
+      <p>Your demo order is complete and your cart has been cleared. No actual order or payment was sent.</p>
+      <div class="confirmation-details">
+        <div><span>Demo reference</span><strong>{{ order.reference }}</strong></div>
+        <div><span>Items</span><strong>{{ order.itemCount }}</strong></div>
+        <div><span>Payment method</span><strong>{{ order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online payment (preview)' }}</strong></div>
+        <div><span>Total</span><strong class="total-value">{{ order.quote.total | currency:'BDT':'৳':'1.0-2' }}</strong></div>
+      </div>
+      <div class="confirmation-actions">
+        <a class="outline-button" routerLink="/cart">View Cart</a>
+        <a class="outline-button" [routerLink]="['/account/orders', order.reference]">View Demo Order</a>
+        <a class="primary-button" routerLink="/products">Continue Shopping</a>
+      </div>
+      @if (cart.persistenceFailed()) {
+        <p class="field-error" role="alert">Cart cleared in this tab, but browser storage could not be updated. Old items may appear after refresh.</p>
+      }
+      <details class="request-preview">
+        <summary>View Order Request JSON (Demo)</summary>
+        <p class="field-hint">Customer, address and status IDs of 0 and payment method IDs 1/2 are placeholders. This payload has not been sent to an API.</p>
+        <pre>{{ order.request | json }}</pre>
+      </details>
+    </section>
+  } @else if (!cart.ready()) {
+    <section class="checkout-card empty-state" aria-live="polite">
+      <p>Loading your cart...</p>
+    </section>
+  } @else if (cart.isEmpty()) {
+    <section class="checkout-card empty-state">
+      <div class="state-icon"><app-icon name="bag" [size]="43" /></div>
+      <h2>Your cart is empty</h2>
+      <p>Add products to your cart before checking out.</p>
+      <a routerLink="/products" class="primary-button">Continue Shopping</a>
+    </section>
+  } @else {
+    <p class="demo-notice">Demo checkout: delivery fees and coupon are samples. No real order or payment will be sent.</p>
+    <form [formGroup]="form" (ngSubmit)="placeOrder()" class="checkout-layout" novalidate>
+      <div class="checkout-main">
+        <section class="checkout-card">
+          <div class="section-heading">
+            <h2>Contact Information</h2>
+            <a routerLink="/login" [queryParams]="{ returnUrl: '/checkout' }" class="edit-link">Sign in</a>
+          </div>
+          <div class="fields-grid">
+            <div class="field full-width">
+              <label for="fullName">Full Name <span class="required">*</span></label>
+              <input id="fullName" formControlName="fullName" type="text" autocomplete="name"
+                placeholder="Enter your full name" maxlength="100" [class.invalid]="invalid('fullName')"
+                [attr.aria-invalid]="invalid('fullName')" [attr.aria-describedby]="invalid('fullName') ? 'name-error' : null" required />
+              @if (invalid('fullName')) { <small class="field-error" id="name-error">Please enter your full name.</small> }
+            </div>
+            <div class="field">
+              <label for="mobile">Mobile Number <span class="required">*</span></label>
+              <input id="mobile" formControlName="mobile" type="tel" inputmode="tel" autocomplete="tel"
+                placeholder="01XXXXXXXXX" maxlength="22" [class.invalid]="invalid('mobile')"
+                [attr.aria-invalid]="invalid('mobile')" [attr.aria-describedby]="invalid('mobile') ? 'mobile-error' : null" required />
+              @if (invalid('mobile')) { <small class="field-error" id="mobile-error">Enter a valid Bangladesh mobile number.</small> }
+            </div>
+            <div class="field">
+              <label for="email">Email <span class="optional">(Optional)</span></label>
+              <input id="email" formControlName="email" type="email" autocomplete="email"
+                placeholder="name@example.com" maxlength="150" [class.invalid]="invalid('email')"
+                [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'email-error' : null" />
+              @if (invalid('email')) { <small class="field-error" id="email-error">Enter a valid email address.</small> }
+            </div>
+          </div>
+        </section>
+
+        <section class="checkout-card">
+          <div class="section-heading"><h2>Shipping Address</h2></div>
+          <div class="fields-grid">
+            <div class="field">
+              <label for="country">Country</label>
+              <input id="country" type="text" value="Bangladesh" readonly autocomplete="country-name" />
+            </div>
+            <div class="field">
+              <label for="division">Division <span class="required">*</span></label>
+              <select id="division" formControlName="division" [class.invalid]="invalid('division')"
+                [attr.aria-invalid]="invalid('division')" required>
+                <option value="">Select division</option>
+                @for (division of divisions; track division) { <option [value]="division">{{ division }}</option> }
+              </select>
+              @if (invalid('division')) { <small class="field-error">Select your division.</small> }
+            </div>
+            <div class="field">
+              <label for="district">District <span class="required">*</span></label>
+              <select id="district" formControlName="district" [class.invalid]="invalid('district')"
+                [attr.aria-invalid]="invalid('district')" required>
+                <option value="">{{ districts().length ? 'Select district' : 'Choose division first' }}</option>
+                @for (district of districts(); track district) { <option [value]="district">{{ district }}</option> }
+              </select>
+              @if (invalid('district')) { <small class="field-error">Select your district.</small> }
+            </div>
+            <div class="field">
+              <label for="area">Upazila / Area <span class="required">*</span></label>
+              <select id="area" formControlName="area" [class.invalid]="invalid('area')"
+                [attr.aria-invalid]="invalid('area')" required>
+                <option value="">{{ areas().length ? 'Select upazila or area' : 'Choose district first' }}</option>
+                @for (area of areas(); track area) { <option [value]="area">{{ area }}</option> }
+              </select>
+              @if (invalid('area')) { <small class="field-error">Select your upazila or area.</small> }
+            </div>
+            <div class="field full-width">
+              <label for="address">Street Address <span class="required">*</span></label>
+              <textarea id="address" formControlName="address" autocomplete="street-address"
+                placeholder="House, road, village, or landmark" rows="3" maxlength="250"
+                [class.invalid]="invalid('address')" [attr.aria-invalid]="invalid('address')" required></textarea>
+              @if (invalid('address')) { <small class="field-error">Enter your delivery address.</small> }
+            </div>
+            <div class="field">
+              <label for="postcode">Postal Code <span class="optional">(Optional)</span></label>
+              <input id="postcode" formControlName="postcode" type="text" inputmode="numeric" autocomplete="postal-code"
+                placeholder="1207" maxlength="4" [class.invalid]="invalid('postcode')" [attr.aria-invalid]="invalid('postcode')" />
+              @if (invalid('postcode')) { <small class="field-error">Enter a 4-digit postal code.</small> }
+            </div>
+            <div class="field full-width">
+              <label for="notes">Order Notes <span class="optional">(Optional)</span></label>
+              <textarea id="notes" formControlName="notes" rows="2" maxlength="300"
+                placeholder="Delivery instructions, if any"></textarea>
+            </div>
+          </div>
+          <p class="field-hint">Sample address options only; full address data will be loaded from the API later.</p>
+        </section>
+
+        <section class="checkout-card">
+          <div class="section-heading"><h2>Delivery Method</h2></div>
+          <div class="delivery-option">
+            <div class="choice-icon"><app-icon name="check-circle" [size]="22" /></div>
+            <div><strong>Standard Delivery</strong><p>Delivery charge depends on your district.</p></div>
+            <strong class="delivery-price">
+              @if (quote().delivery !== null) {
+                {{ quote().delivery | currency:'BDT':'৳':'1.0-2' }}
+              } @else { — }
+            </strong>
+          </div>
+        </section>
+
+        <section class="checkout-card">
+          <div class="section-heading"><h2>Payment Method</h2></div>
+          <fieldset class="payment-options" aria-label="Payment method">
+            <label class="payment-option" [class.selected]="paymentMethod() === 'cod'">
+              <input type="radio" formControlName="paymentMethod" value="cod" />
+              <span><strong>Cash on Delivery</strong><small>Pay when your order is delivered.</small></span>
+            </label>
+            <label class="payment-option" [class.selected]="paymentMethod() === 'online'">
+              <input type="radio" formControlName="paymentMethod" value="online" />
+              <span><strong>Online Payment</strong><small>Preview only. Payment gateway is not connected.</small></span>
+            </label>
+          </fieldset>
+          @if (paymentMethod() === 'online') {
+            <p class="field-hint">You will not be asked for card, mobile wallet, PIN or OTP details in this demo.</p>
+          }
+        </section>
+      </div>
+
+      <aside class="checkout-card order-summary" aria-label="Order summary">
+        <div class="section-heading summary-heading">
+          <h2>Order Summary</h2>
+          <a routerLink="/cart" class="edit-link">Edit Cart</a>
+        </div>
+        <p class="item-count">{{ cart.itemCount() }} item(s)</p>
+        <div class="order-items">
+          @for (item of cart.items(); track item.key) {
+            <article class="order-item">
+              <div class="item-image">
+                @if (showImage(item.product.image)) {
+                  <img [src]="item.product.image" [alt]="item.product.name" width="70" height="82"
+                    loading="lazy" (error)="imageFailed(item.product.image)" />
+                } @else {
+                  <app-icon name="bag" [size]="30" />
+                }
+                <span class="quantity-badge" aria-label="Quantity">{{ item.quantity }}</span>
+              </div>
+              <div class="item-info">
+                <h3>{{ item.product.name }}</h3>
+                @if (item.variant.color || item.variant.size) {
+                  <p class="variant-meta">
+                    @if (item.variant.color) { <span>{{ item.variant.color }}</span> }
+                    @if (item.variant.color && item.variant.size) { <span aria-hidden="true"> / </span> }
+                    @if (item.variant.size) { <span>{{ item.variant.size }}</span> }
+                  </p>
+                }
+                @if (item.variant.sku || item.product.sku) {
+                  <p class="sku">SKU: {{ item.variant.sku || item.product.sku }}</p>
+                }
+                <p class="item-unit">{{ item.product.price | currency:'BDT':'৳':'1.0-2' }} × {{ item.quantity }}</p>
+              </div>
+              <strong class="line-total">{{ lineTotal(item) | currency:'BDT':'৳':'1.0-2' }}</strong>
+            </article>
+          }
+        </div>
+
+        <div class="coupon-section">
+          @if (appliedCoupon()) {
+            <span class="coupon-label">Promo Code</span>
+            <div class="coupon-applied">
+              <span><app-icon name="check-circle" [size]="18" /> {{ appliedCoupon() }} applied</span>
+              <button type="button" class="text-button" (click)="removeCoupon()">Remove</button>
+            </div>
+          } @else {
+            <label for="coupon">Promo Code</label>
+            <div class="coupon-input">
+              <input id="coupon" type="text" placeholder="Enter promo code" [value]="enteredCoupon()"
+                maxlength="40" (input)="updateCoupon($event)" (keydown.enter)="applyCoupon($event)"
+                [attr.aria-invalid]="!!couponError()" />
+              <button type="button" class="outline-button" (click)="applyCoupon()">Apply</button>
+            </div>
+            <p class="field-hint">Try {{ demoCoupon }} for {{ couponPercent }}% off products.</p>
+          }
+          @if (couponError()) { <p class="field-error" aria-live="polite">{{ couponError() }}</p> }
+        </div>
+
+        <div class="price-summary" aria-live="polite">
+          <div class="summary-row">
+            <span>Subtotal</span><strong>{{ quote().subtotal | currency:'BDT':'৳':'1.0-2' }}</strong>
+          </div>
+          @if (appliedCoupon()) {
+            <div class="summary-row discount-row">
+              <span>Discount</span><strong>−{{ quote().discount | currency:'BDT':'৳':'1.0-2' }}</strong>
+            </div>
+          }
+          <div class="summary-row">
+            <span>Delivery Charge</span>
+            @if (quote().delivery !== null) {
+              <strong>{{ quote().delivery | currency:'BDT':'৳':'1.0-2' }}</strong>
+            } @else { <span>Choose district</span> }
+          </div>
+          <div class="summary-total">
+            <span>{{ quote().delivery === null ? 'Total before delivery' : 'Total' }}</span>
+            <strong>{{ quote().total | currency:'BDT':'৳':'1.0-2' }}</strong>
+          </div>
+        </div>
+
+        @if (cart.persistenceFailed()) {
+          <p class="field-error">Your cart could not be saved in this browser.</p>
+        }
+        @if (submissionError()) {
+          <p class="submit-error" role="alert">{{ submissionError() }}</p>
+        }
+        <button type="submit" class="primary-button place-order">
+          Place Demo Order <app-icon name="arrow-right" [size]="20" />
+        </button>
+        <p class="field-hint final-note">No payment is taken. Successful demo checkout clears your cart.</p>
+      </aside>
+    </form>
+  }
+</section>

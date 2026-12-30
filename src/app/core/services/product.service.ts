@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Product } from '../models/product.model';
 import { ProductFilters, ProductFilterOptions } from '../models/product-filter.model';
+import { searchProducts } from '../utils/product-search';
 import { DEMO_PRODUCTS } from '../../features/products/data/demo-products';
 
 @Injectable({
@@ -45,22 +46,7 @@ export class ProductService {
     }
     search(query: string): readonly Product[] {
 
-        const keyword = query.trim().toLowerCase();
-
-        if (!keyword) {
-            return [];
-        }
-
-        return this.products().filter(product =>
-            [
-                product.name,
-                product.brand ?? '',
-                product.description ?? '',
-                ...(product.categorySlugs ?? [])
-            ].some(value =>
-                value.toLowerCase().includes(keyword)
-            )
-        );
+        return searchProducts(this.products(), query);
     }
     getFilterOptions(products: readonly Product[]): ProductFilterOptions {
 
@@ -165,6 +151,9 @@ export class ProductService {
         const result = [...products];
 
         switch (sort) {
+
+            case 'relevance':
+                return result;
 
             case 'price-asc':
                 return result.sort(

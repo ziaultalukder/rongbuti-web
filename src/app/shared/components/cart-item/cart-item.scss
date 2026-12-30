@@ -45,6 +45,11 @@
     margin-top: 5px;
     color: var(--color-text-secondary);
     font-size: 11px;
+
+    .variant-sku {
+        flex-basis: 100%;
+        overflow-wrap: anywhere;
+    }
 }
 
 .unit-price {

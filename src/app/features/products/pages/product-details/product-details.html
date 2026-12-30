@@ -151,10 +151,10 @@
 
             <h1>{{ item.name }}</h1>
 
-            @if (item.sku) {
+            @if (currentSku()) {
 
             <p class="product-sku">
-                SKU: {{ item.sku }}
+                SKU: {{ currentSku() }}
             </p>
 
             }
@@ -165,7 +165,10 @@
 
                 <strong class="current-price">
 
-                    {{ item.price | currency:'BDT':'৳':'1.0-2' }}
+                    {{ currentPrice() | currency:'BDT':'৳':'1.0-2' }}
+                    @if (hasVariants() && !selectedVariant() && priceRange().max > priceRange().min) {
+                    – {{ priceRange().max | currency:'BDT':'৳':'1.0-2' }}
+                    }
 
                 </strong>
 
@@ -173,7 +176,7 @@
 
                 <del class="original-price">
 
-                    {{ item.originalPrice | currency:'BDT':'৳':'1.0-2' }}
+                    {{ originalPrice() | currency:'BDT':'৳':'1.0-2' }}
 
                 </del>
 
@@ -181,7 +184,7 @@
 
                     Save
                     {{
-                    (item.originalPrice ?? 0) - item.price
+                    originalPrice() - currentPrice()
                     | currency:'BDT':'৳':'1.0-2'
                     }}
 
@@ -193,11 +196,14 @@
 
             <!-- Stock -->
 
-            <div class="stock-status" [class.out-of-stock]="item.stock <= 0">
+            <div class="stock-status" [class.out-of-stock]="currentStock() <= 0">
 
                 <span class="stock-dot"></span>
 
-                {{ item.stock > 0 ? 'In Stock' : 'Out of Stock' }}
+                {{ currentStock() > 0 ? 'In Stock' : 'Out of Stock' }}
+                @if (selectedVariant() && currentStock() > 0) {
+                    ({{ currentStock() }} available)
+                }
 
             </div>
 
@@ -213,7 +219,7 @@
 
             <!-- Color Selection -->
 
-            @if (item.colors?.length) {
+            @if (availableColors().length > 0) {
 
             <div class="option-section">
 
@@ -229,7 +235,7 @@
 
                 <div class="color-options">
 
-                    @for (color of item.colors; track color) {
+                    @for (color of availableColors(); track color) {
 
                     <button type="button" class="color-button" [class.selected]="
                     selectedColor() === color
@@ -253,7 +259,7 @@
 
             <!-- Size Selection -->
 
-            @if (item.sizes?.length) {
+            @if (availableSizes().length > 0) {
 
             <div class="option-section">
 
@@ -269,10 +275,10 @@
 
                 <div class="size-options">
 
-                    @for (size of item.sizes; track size) {
+                    @for (size of availableSizes(); track size) {
 
                     <button type="button" class="size-button" [class.selected]="selectedSize() === size"
-                        [attr.aria-pressed]="selectedSize() === size" (click)="selectSize(size)">
+                        [attr.aria-pressed]="selectedSize() === size" [disabled]="!isSizeAvailable(size)" (click)="selectSize(size)">
 
                         {{ size }}
 
@@ -298,7 +304,7 @@
 
                 <div class="quantity-control">
 
-                    <button type="button" aria-label="Decrease quantity" [disabled]="quantity() <= 1"
+                    <button type="button" aria-label="Decrease quantity" [disabled]="quantity() <= 1 || maximumQuantity() === 0"
                         (click)="decreaseQuantity()">
 
                         <app-icon name="minus" [size]="18" />
@@ -328,7 +334,11 @@
 
                 <strong>
 
+                    @if (hasVariants() && !selectedVariant()) {
+                    —
+                    } @else {
                     {{ totalPrice() | currency:'BDT':'৳':'1.0-2' }}
+                    }
 
                 </strong>
 
@@ -339,7 +349,7 @@
             <div class="purchase-actions">
 
                 <button type="button" class="add-cart-button" [disabled]="
-              item.stock <= 0 || !cart.ready()
+              !canPurchase()
             " (click)="addToCart()">
 
                     <app-icon name="cart" [size]="21" />
@@ -349,7 +359,7 @@
                 </button>
 
                 <button type="button" class="buy-now-button" [disabled]="
-              item.stock <= 0 || !cart.ready()
+              !canPurchase()
             " (click)="buyNow()">
 
                     Buy Now
@@ -359,6 +369,12 @@
                 </button>
 
             </div>
+
+            @if (hasVariants() && !selectedVariant()) {
+            <p class="variant-cart-note">Select an available size to view its price and stock.</p>
+            } @else if (cart.ready() && currentStock() > 0 && maximumQuantity() === 0) {
+            <p class="variant-cart-note">The available stock or cart quantity limit for this selection is already in your cart.</p>
+            }
 
             <!-- Response Message -->
 
@@ -461,13 +477,13 @@
 
                 </div>
 
-                @if (item.sku) {
+                @if (currentSku()) {
 
                 <div>
 
                     <dt>SKU</dt>
 
-                    <dd>{{ item.sku }}</dd>
+                    <dd>{{ currentSku() }}</dd>
 
                 </div>
 

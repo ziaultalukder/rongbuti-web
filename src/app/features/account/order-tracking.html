@@ -1,0 +1,44 @@
+<section class="container account-page tracking-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><app-icon name="chevron-right" [size]="13" /><span aria-current="page">Track Order</span>
+  </nav>
+  <header class="page-heading"><div><h1>Track Your Order</h1><p>Enter your demo order reference to view its progress.</p></div><a routerLink="/account/orders" class="text-link">My Orders</a></header>
+  <p class="demo-note">Demo tracking only. No courier or live delivery status is connected.</p>
+  <section class="account-card tracking-search">
+    <form (submit)="track($event)" novalidate>
+      <label class="field"><span>Order / Invoice Number</span><input type="text" placeholder="e.g. DEMO-1003" maxlength="100" [value]="invoice()" (input)="updateInvoice($event)" /></label>
+      <button type="submit" class="primary-button">Track Order</button>
+    </form>
+    <button class="text-button" type="button" (click)="trySample()">Try sample: DEMO-1003</button>
+    @if (attempted() && !searchedInvoice()) { <p class="error-text" role="alert">Enter an order reference.</p> }
+  </section>
+
+  @if (order(); as result) {
+    <section class="account-card tracking-result" aria-live="polite">
+      <div class="section-heading">
+        <div><h2>{{ result.invoice }}</h2><p class="muted">Placed {{ result.orderDate | date:'dd MMM yyyy':'+0600' }}</p></div>
+        <span class="status" [attr.data-status]="result.status">{{ statusLabels[result.status] }}</span>
+      </div>
+      <ol class="tracking-steps">
+        @for (step of steps(); track step.status) {
+          <li [attr.data-state]="step.state">
+            <div class="step-dot">
+              @if (step.state === 'complete') { <app-icon name="check-circle" [size]="22" /> }
+              @else { <span></span> }
+            </div>
+            <strong>{{ step.label }}</strong>
+          </li>
+        }
+      </ol>
+      @if (result.status === 'cancelled') {
+        <p class="message error">This sample order is cancelled.</p>
+      } @else if (result.status === 'delivered') {
+        <p class="message">This sample order is marked delivered.</p>
+      }
+      <div class="tracking-summary"><span>Order Total</span><strong>{{ result.total | currency:'BDT':'৳':'1.0-2' }}</strong></div>
+      <a [routerLink]="['/account/orders', result.invoice]" class="outline-button">View Order Details</a>
+    </section>
+  } @else if (attempted() && searchedInvoice()) {
+    <section class="account-card empty-state" aria-live="polite"><app-icon name="bag" [size]="42" /><h2>Order not found</h2><p>Check your reference or try the sample demo invoice.</p></section>
+  }
+</section>

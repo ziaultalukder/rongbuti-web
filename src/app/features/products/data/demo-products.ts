@@ -1,4 +1,8 @@
 import { Product } from '../../../core/models/product.model';
+import {
+    DEMO_TSHIRT_VARIANTS
+} from './demo-product-variants';
+
 
 export const DEMO_PRODUCTS: readonly Product[] = [
 
@@ -7,15 +11,20 @@ export const DEMO_PRODUCTS: readonly Product[] = [
         name: 'Premium Cotton T-Shirt',
         slug: 'premium-cotton-t-shirt',
         price: 850,
+        styleNo: 'RB-TS-001',
         originalPrice: 1100,
         image: '/images/products/tshirt/front.jpg',
         images: [
-            '/images/products/tshirt/front.jpg',
             '/images/products/tshirt/back.jpg',
-            '/images/products/tshirt/side.jpg',
-            '/images/products/tshirt/detail.jpg'
         ],
-        stock: 20,
+        stock: DEMO_TSHIRT_VARIANTS.reduce(
+            (total, color) =>
+                total + color.productVariants.reduce(
+                    (sum, variant) => sum + variant.quantity,
+                    0
+                ),
+            0
+        ),
         brand: 'Rongbuti',
         categorySlugs: [
             'fashion',
@@ -72,6 +81,7 @@ export const DEMO_PRODUCTS: readonly Product[] = [
                 length: '29 inches'
             }
         ],
+        productDetails: DEMO_TSHIRT_VARIANTS,
     },
     {
         id: 2,

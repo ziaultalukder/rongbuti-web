@@ -990,3 +990,15 @@
     }
 
 }
+/* Phase 07.5.4: unavailable sizes */
+.size-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    border-color: var(--color-border);
+}
+.variant-cart-note {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-top: 8px;
+}

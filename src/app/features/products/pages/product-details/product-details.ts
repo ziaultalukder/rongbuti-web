@@ -3,11 +3,14 @@ import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
+import type { ProductVariant } from '../../../../core/models/product.model';
 import { ProductService } from '../../../../core/services/product.service';
 import { CartService } from '../../../../core/services/cart.service';
 import { WishlistService } from '../../../../core/services/wishlist.service';
 import { ProductCard } from '../../../../shared/components/product-card/product-card';
 import { Icon } from '../../../../shared/components/icon/icon';
+import type { ProductColorVariant } from '../../../../core/models/product-variant.model';
+import { getVariantSellingPrice } from '../../../../core/models/product-variant.model';
 
 type ProductTab =
   | 'description'
@@ -37,6 +40,34 @@ export class ProductDetails {
   readonly imageZoomed = signal(false);
   readonly zoomOrigin = signal('50% 50%');
   readonly wishlist = inject(WishlistService);
+
+  readonly colorVariants = computed<readonly ProductColorVariant[]>(() => {
+    return this.product()?.productDetails ?? [];
+  });
+
+  readonly selectedColorVariant = computed(() => {
+    const selectedColor = this.selectedColor();
+    const colors = this.colorVariants();
+    return colors.find(
+      color => color.name === selectedColor
+    ) ?? null;
+  });
+
+  readonly availableColors = computed<readonly string[]>(() => {
+
+    const product = this.product();
+    if (!product) {
+      return [];
+    }
+
+    const variants = this.colorVariants();
+    if (variants.length > 0) {
+      return variants.map(
+        color => color.name
+      );
+    }
+    return product.colors ?? [];
+  });
 
   onImageMouseMove(event: MouseEvent): void {
 
@@ -109,7 +140,7 @@ export class ProductDetails {
 
   /* Image Gallery */
 
-  readonly images = computed(() => {
+  readonly images = computed<readonly string[]>(() => {
 
     const product = this.product();
 
@@ -117,12 +148,36 @@ export class ProductDetails {
       return [];
     }
 
-    return [
-      ...new Set([
-        product.image,
-        ...(product.images ?? [])
-      ].filter(Boolean))
-    ];
+    const selectedVariant =
+      this.selectedColorVariant();
+
+    // Selected color-specific images
+    if (selectedVariant) {
+
+      const variantImages =
+        selectedVariant.productImages
+          .map(item => item.image)
+          .filter(image => !!image?.trim());
+
+      if (variantImages.length > 0) {
+
+        return [...new Set(variantImages)];
+
+      }
+
+    }
+
+    // Existing product images fallback
+    const productImages = [
+
+      product.image,
+
+      ...(product.images ?? [])
+
+    ].filter(image => !!image?.trim());
+
+    return [...new Set(productImages)];
+
   });
 
   readonly activeImage = computed(() =>
@@ -133,43 +188,89 @@ export class ProductDetails {
 
   );
 
-  /* Product pricing */
+  /* Variant selection and pricing */
+  readonly hasVariants = computed(() => this.product()?.productDetails !== undefined);
 
-  readonly discount = computed(() => {
-
-    const product = this.product();
-
-    if (
-      !product?.originalPrice ||
-      product.originalPrice <= product.price
-    ) {
-      return 0;
-    }
-
-    return Math.round(
-
-      (
-        (product.originalPrice - product.price) /
-        product.originalPrice
-      ) * 100
-
-    );
-  });
-
-  readonly totalPrice = computed(() =>
-
-    (this.product()?.price ?? 0) *
-    this.quantity()
-
+  readonly availableSizes = computed<readonly string[]>(() =>
+    this.hasVariants()
+      ? [...new Set(this.colorVariants().flatMap(color =>
+          color.productVariants.map(variant => variant.size)))]
+      : this.product()?.sizes ?? []
   );
 
-  readonly maximumQuantity = computed(() =>
+  readonly selectedVariant = computed(() =>
+    this.selectedColorVariant()?.productVariants.find(
+      variant => variant.size === this.selectedSize()
+    ) ?? null
+  );
 
-    Math.min(
-      10,
-      Math.max(0, this.product()?.stock ?? 0)
-    )
+  isSizeAvailable(size: string): boolean {
+    return this.hasVariants()
+      ? !!this.selectedColorVariant()?.productVariants.some(
+          variant => variant.size === size && variant.quantity > 0)
+      : !!this.product()?.sizes?.includes(size) && (this.product()?.stock ?? 0) > 0;
+  }
 
+  readonly currentStock = computed(() => {
+    if (!this.hasVariants()) return this.product()?.stock ?? 0;
+    return this.selectedVariant()?.quantity ??
+      (this.selectedColorVariant()?.productVariants ?? []).reduce(
+        (sum, variant) => sum + Math.max(0, variant.quantity), 0);
+  });
+
+  readonly currentSku = computed(() => this.hasVariants()
+    ? this.selectedVariant()?.sku ?? '' : this.product()?.sku ?? '');
+
+  readonly priceRange = computed(() => {
+    const variants = this.selectedColorVariant()?.productVariants ?? [];
+    const available = variants.filter(v => v.quantity > 0);
+    const prices = (available.length ? available : variants).map(v => getVariantSellingPrice(v));
+    const fallback = this.product()?.price ?? 0;
+    return { min: prices.length ? Math.min(...prices) : fallback,
+      max: prices.length ? Math.max(...prices) : fallback };
+  });
+
+  readonly currentPrice = computed(() => {
+    const variant = this.selectedVariant();
+    return variant ? getVariantSellingPrice(variant) : this.hasVariants()
+      ? this.priceRange().min : this.product()?.price ?? 0;
+  });
+
+  readonly originalPrice = computed(() => this.hasVariants()
+    ? this.selectedVariant()?.regularPrice ?? 0 : this.product()?.originalPrice ?? 0);
+
+  readonly discount = computed(() => {
+    const original = this.originalPrice();
+    return original > this.currentPrice()
+      ? Math.round((original - this.currentPrice()) / original * 100) : 0;
+  });
+
+  readonly totalPrice = computed(() => this.currentPrice() * this.quantity());
+
+  readonly cartSelection = computed<ProductVariant>(() => {
+    const color = this.selectedColorVariant();
+    const variant = this.selectedVariant();
+    return {
+      size: this.selectedSize() || undefined,
+      color: this.selectedColor() || undefined,
+      productDetailsId: color?.id,
+      productVariantId: variant?.id,
+      sku: variant?.sku
+    };
+  });
+
+  // Remaining quantity counts units already present in the cart for this SKU.
+  readonly maximumQuantity = computed(() => {
+    const product = this.product();
+    if (!product || (this.hasVariants() && !this.selectedVariant())) return 0;
+    return this.cart.remainingQuantity(product, this.cartSelection());
+  });
+
+  readonly canPurchase = computed(() =>
+    this.cart.ready() &&
+    this.maximumQuantity() > 0 &&
+    this.quantity() >= 1 &&
+    this.quantity() <= this.maximumQuantity()
   );
 
   /* Wishlist */
@@ -246,13 +347,34 @@ export class ProductDetails {
       this.slug();
 
       this.selectedSize.set('');
-      this.selectedColor.set('');
+
+      const colors = this.colorVariants();
+
+      const defaultColor = colors.find(color =>
+        color.productVariants.some(
+          variant => variant.quantity > 0
+        )
+      ) ?? colors[0];
+
+      this.selectedColor.set(
+        defaultColor?.name ?? this.availableColors()[0] ?? ''
+      );
+
       this.quantity.set(1);
       this.selectedImageIndex.set(0);
+      this.resetImageZoom();
       this.activeTab.set('description');
       this.failedImages.set([]);
       this.message.set('');
 
+    });
+
+    // Keep the quantity control valid if the same SKU changes in the cart.
+    effect(() => {
+      const max = this.maximumQuantity();
+      if (max > 0 && this.quantity() > max) {
+        this.quantity.set(max);
+      }
     });
 
     /* Dynamic SEO */
@@ -293,29 +415,32 @@ export class ProductDetails {
   }
 
   selectSize(size: string): void {
-
-    if (
-      !this.product()?.sizes?.includes(size)
-    ) {
-      return;
-    }
-
+    if (!this.isSizeAvailable(size)) return;
     this.selectedSize.set(size);
-
+    this.quantity.set(1);
     this.message.set('');
   }
 
   selectColor(color: string): void {
 
-    if (
-      !this.product()?.colors?.includes(color)
-    ) {
+    if (!this.availableColors().includes(color)) {
+      return;
+    }
+
+    if (this.selectedColor() === color) {
       return;
     }
 
     this.selectedColor.set(color);
+    this.selectedSize.set('');
+    this.quantity.set(1);
 
+    // Reset selected image
+    this.selectedImageIndex.set(0);
+
+    this.resetImageZoom();
     this.message.set('');
+
   }
 
   selectImage(index: number): void {
@@ -326,6 +451,7 @@ export class ProductDetails {
     ) {
 
       this.selectedImageIndex.set(index);
+      this.resetImageZoom();
     }
   }
 
@@ -335,6 +461,7 @@ export class ProductDetails {
 
     if (count > 1) {
 
+      this.resetImageZoom();
       this.selectedImageIndex.update(
         index => (index + 1) % count
       );
@@ -347,6 +474,7 @@ export class ProductDetails {
 
     if (count > 1) {
 
+      this.resetImageZoom();
       this.selectedImageIndex.update(
         index => (index - 1 + count) % count
       );
@@ -370,8 +498,13 @@ export class ProductDetails {
 
   getColor(color: string): string {
 
-    return this.colorMap[color.toLowerCase()]
-      ?? '#E5E7EB';
+    const code = this.colorVariants().find(
+      item => item.name === color
+    )?.code?.trim();
+
+    return code && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(code)
+      ? code
+      : this.colorMap[color.trim().toLowerCase()] ?? '#E5E7EB';
   }
 
   increaseQuantity(): void {
@@ -437,58 +570,41 @@ export class ProductDetails {
       return false;
     }
 
-    if (product.stock <= 0) {
+    if (this.hasVariants()) {
+      if (!this.selectedColorVariant() || !this.selectedVariant()) {
+        this.showError('Please select an available color and size.');
+        return false;
+      }
 
-      this.showError(
-        'This product is currently out of stock.'
-      );
-
-      return false;
+      if (this.currentStock() <= 0) {
+        this.showError('This color and size is currently out of stock.');
+        return false;
+      }
+    } else {
+      if (product.stock <= 0) {
+        this.showError('This product is currently out of stock.');
+        return false;
+      }
+      if (product.sizes?.length && !product.sizes.includes(this.selectedSize())) {
+        this.showError('Please select a size.');
+        return false;
+      }
+      if (product.colors?.length && !product.colors.includes(this.selectedColor())) {
+        this.showError('Please select a color.');
+        return false;
+      }
     }
 
-    if (
-      product.sizes?.length &&
-      !product.sizes.includes(this.selectedSize())
-    ) {
-
-      this.showError('Please select a size.');
-
-      return false;
-    }
-
-    if (
-      product.colors?.length &&
-      !product.colors.includes(this.selectedColor())
-    ) {
-
-      this.showError('Please select a color.');
-
-      return false;
-    }
-
-    if (
-      this.quantity() < 1 ||
-      this.quantity() > this.maximumQuantity()
-    ) {
-
-      this.showError(
-        'Please select a valid quantity.'
-      );
-
+    if (!Number.isInteger(this.quantity()) ||
+        this.quantity() < 1 || this.quantity() > this.maximumQuantity()) {
+      this.showError('Stock or cart quantity limit reached.');
       return false;
     }
 
     const added = this.cart.add(
-
       product,
-
       this.quantity(),
-
-      {
-        size: this.selectedSize() || undefined,
-        color: this.selectedColor() || undefined
-      }
-
+      this.cartSelection()
     );
 
     if (!added) {
@@ -501,6 +617,7 @@ export class ProductDetails {
       return false;
     }
 
+    this.quantity.set(1);
     this.messageType.set('success');
 
     this.message.set(

@@ -38,18 +38,7 @@
             </a>
 
             <!-- Search -->
-            <form class="search-bar" role="search" (ngSubmit)="searchProducts()">
-
-                <app-icon name="search" [size]="21" />
-
-                <input type="search" name="search" [(ngModel)]="searchQuery" placeholder="What are you looking for?"
-                    aria-label="Search products" autocomplete="off" />
-
-                <button type="submit" class="search-button">
-                    Search
-                </button>
-
-            </form>
+            <app-header-search (opened)="onSearchOpened()" />
 
             <!-- Header Actions -->
             <div class="header-actions">
@@ -59,6 +48,11 @@
 
                     <app-icon name="heart" [size]="25" />
                     <span>Wishlist</span>
+                    @if (wishlist.count() > 0) {
+                        <span class="wishlist-count" [attr.aria-label]="wishlist.count() + ' saved products'">
+                            {{ wishlist.count() > 99 ? '99+' : wishlist.count() }}
+                        </span>
+                    }
 
                 </a>
 
@@ -232,7 +226,7 @@
             }
 
             <a routerLink="/wishlist" (click)="closePanels()">
-                Wishlist
+                Wishlist ({{ wishlist.count() }})
                 <app-icon name="heart" [size]="18" />
             </a>
 

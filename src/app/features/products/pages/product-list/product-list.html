@@ -24,6 +24,16 @@
 
     <!-- Page Heading -->
 
+    @if (isSearch()) {
+    <div class="page-heading search-heading">
+        <h1>Search Results</h1>
+        @if (searchQuery()) {
+            <p>Results for <strong>“{{ searchQuery() }}”</strong></p>
+        } @else {
+            <p>Enter a product name, category or SKU in the search bar.</p>
+        }
+    </div>
+    } @else {
     <section class="category-banner" [style.background-color]="categoryBanner().background"
         aria-labelledby="collection-title">
 
@@ -65,6 +75,7 @@
         </div>
 
     </section>
+    }
 
     <!-- Mobile Filter Toggle -->
 
@@ -93,7 +104,7 @@
 
         <div id="product-filter-panel" class="sidebar" [class.mobile-open]="filterOpen()">
 
-            <app-product-filter [filters]="filters()" [options]="filterOptions()" (filterChange)="updateFilters($event)"
+            <app-product-filter [searchMode]="isSearch()" [filters]="filters()" [options]="filterOptions()" (filterChange)="updateFilters($event)"
                 (resetFilters)="resetFilters()" />
 
         </div>
@@ -113,6 +124,18 @@
 
                 </span>
 
+                @if (isSearch() && searchCategories().length) {
+                <div class="sorting-control">
+                    <label for="search-category">Category:</label>
+                    <select id="search-category" aria-label="Filter search by category"
+                        [value]="searchCategory()" (change)="changeCategory($event)">
+                        <option value="">All Categories</option>
+                        @for (category of searchCategories(); track category) {
+                            <option [value]="category">{{ categoryLabel(category) }}</option>
+                        }
+                    </select>
+                </div>
+                }
                 <div class="sorting-control">
 
                     <label for="product-sort">
@@ -122,7 +145,7 @@
                     <select id="product-sort" [value]="filters().sort" (change)="changeSort($event)">
 
                         @for (
-                        option of sortOptions;
+                        option of sortOptions();
                         track option.value
                         ) {
 
@@ -179,7 +202,7 @@
             <div class="product-grid">
 
                 @for (
-                product of products();
+                product of visibleProducts();
                 track product.id
                 ) {
 
@@ -189,6 +212,19 @@
 
             </div>
 
+            @if (isSearch() && pageCount() > 1) {
+                <nav class="pagination" aria-label="Search result pages">
+                    <button type="button" [disabled]="currentPage() === 1"
+                        (click)="changePage(currentPage() - 1)">
+                        <app-icon name="chevron-left" [size]="16" /> Previous
+                    </button>
+                    <span aria-live="polite">Page {{ currentPage() }} of {{ pageCount() }}</span>
+                    <button type="button" [disabled]="currentPage() === pageCount()"
+                        (click)="changePage(currentPage() + 1)">
+                        Next <app-icon name="chevron-right" [size]="16" />
+                    </button>
+                </nav>
+            }
             } @else {
 
             <div class="empty-state">
@@ -211,6 +247,11 @@
                 <button type="button" class="browse-button" (click)="resetFilters()">
                     Clear All Filters
                 </button>
+
+                } @else if (isSearch()) {
+
+                <p>{{ searchQuery() ? 'Try a different keyword, SKU or product name.' : 'Use the search bar above to find a product.' }}</p>
+                <a routerLink="/products" class="browse-button">Browse All Products</a>
 
                 } @else {
 

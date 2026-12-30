@@ -1,4 +1,4 @@
-import { ProductColorVariant } from './product-variant.model';
+import type { ProductColorVariant } from './product-variant.model';
 
 export interface Product {
   readonly id: number;
@@ -45,4 +45,7 @@ export interface Product {
 export interface ProductVariant {
   readonly size?: string;
   readonly color?: string;
+  readonly productDetailsId?: number;
+  readonly productVariantId?: number;
+  readonly sku?: string;
 }

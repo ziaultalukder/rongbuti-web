@@ -1,0 +1,75 @@
+<section class="container wishlist-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <app-icon name="chevron-right" [size]="13" />
+    <span aria-current="page">My Wishlist</span>
+  </nav>
+  <div class="page-heading">
+    <div>
+      <h1>My Wishlist</h1>
+      <p>Keep your favorite products in one place.</p>
+    </div>
+    <a routerLink="/products" class="continue-link">Continue Shopping <app-icon name="arrow-right" [size]="16" /></a>
+  </div>
+  @if (!wishlist.ready()) {
+    <div class="empty-state" role="status">Loading your wishlist...</div>
+  } @else {
+    @if (wishlist.persistenceFailed()) {
+      <p class="notice error" role="alert">Wishlist changes may not be saved in this browser.</p>
+    }
+    @if (message()) {
+      <div class="notice" [class.error]="error()" role="status">
+        <span>{{ message() }}</span>
+        @if (!error()) { <a routerLink="/cart">View Cart</a> }
+        <button type="button" (click)="message.set('')" aria-label="Dismiss message"><app-icon name="close" [size]="16" /></button>
+      </div>
+    }
+    @if (wishlist.count() === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icon name="heart" [size]="48" /></div>
+        <h2>Your wishlist is empty</h2>
+        <p>Tap the heart on any product to save it for later.</p>
+        <a routerLink="/products" class="primary-button">Browse Products</a>
+      </div>
+    } @else {
+      <div class="toolbar">
+        <strong aria-live="polite">{{ wishlist.count() }} saved {{ wishlist.count() === 1 ? 'product' : 'products' }}</strong>
+        @if (confirmClear()) {
+          <div class="clear-actions">
+            <span>Remove all saved products?</span>
+            <button type="button" class="danger-button" (click)="clear()">Remove all</button>
+            <button type="button" class="text-button" (click)="confirmClear.set(false)">Cancel</button>
+          </div>
+        } @else {
+          <button type="button" class="danger-button" (click)="confirmClear.set(true)">
+            <app-icon name="trash" [size]="16" /> Clear Wishlist
+          </button>
+        }
+      </div>
+      @if (products().length) {
+        <div class="wishlist-grid">
+          @for (product of products(); track product.id) {
+            <div class="wishlist-item">
+              <app-product-card [product]="product" />
+              <div class="item-actions">
+                @if (product.stock > 0 && !requiresSelection(product)) {
+                  <button type="button" class="primary-button" [disabled]="!cart.ready()" (click)="addToCart(product)">
+                    <app-icon name="cart" [size]="18" /> Add to Cart
+                  </button>
+                }
+                <button type="button" class="text-button" [attr.aria-label]="'Remove ' + product.name"
+                  (click)="wishlist.remove(product.id)"><app-icon name="trash" [size]="16" /> Remove</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+      @if (unavailableIds().length) {
+        <div class="notice">
+          <span>{{ unavailableIds().length }} saved {{ unavailableIds().length === 1 ? 'product is' : 'products are' }} no longer available.</span>
+          <button type="button" class="text-button" (click)="removeUnavailable()">Remove unavailable</button>
+        </div>
+      }
+    }
+  }
+</section>

@@ -49,6 +49,8 @@ export class ProductFilter {
   readonly categories =
     this.categoryService.categories;
 
+  readonly searchMode = input(false);
+
   readonly filters =
     input.required<ProductFilters>();
 

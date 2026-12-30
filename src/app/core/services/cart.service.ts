@@ -6,12 +6,19 @@ import {
   signal
 } from '@angular/core';
 
-import {
+import type {
   Product,
   ProductVariant
 } from '../models/product.model';
 
-import {
+import { getVariantSellingPrice } from '../models/product-variant.model';
+import type {
+  ProductColorVariant,
+  ProductSizeVariant,
+  ProductVariantImage
+} from '../models/product-variant.model';
+
+import type {
   CartItem,
   CartStorage,
   CartSummary
@@ -83,26 +90,137 @@ export class CartService {
     });
   }
 
+  private normalize(value: unknown): string {
+    return typeof value === 'string'
+      ? value.trim().toLowerCase()
+      : '';
+  }
+
   private createKey(
     productId: number,
     variant: ProductVariant
   ): string {
-
-    return JSON.stringify([
-      productId,
-      variant.size?.trim().toLowerCase() ?? '',
-      variant.color?.trim().toLowerCase() ?? ''
-    ]);
+    return variant.productVariantId !== undefined
+      ? JSON.stringify([productId, 'variant', variant.productDetailsId, variant.productVariantId])
+      : JSON.stringify([
+          productId,
+          this.normalize(variant.size),
+          this.normalize(variant.color)
+        ]);
   }
 
-  private quantityLimit(
-    product: Product
-  ): number {
-
+  private quantityLimit(product: Product): number {
     return Math.min(
       this.maximumQuantity,
       Math.max(0, Math.floor(product.stock))
     );
+  }
+
+  // Resolve the selected SKU from product data, not from caller-supplied prices.
+  // Legacy size/color carts can be restored only when the selection is unique.
+  private resolveSelection(
+    product: Product,
+    selection: ProductVariant,
+    restoreLegacy = false
+  ): { product: Product; variant: ProductVariant } | null {
+    if (!this.isValidProduct(product) || !selection) return null;
+
+    if (product.productDetails === undefined) {
+      if (selection.productVariantId !== undefined ||
+          selection.productDetailsId !== undefined) return null;
+
+      return {
+        product: { ...product },
+        variant: {
+          size: typeof selection.size === 'string' ? selection.size : undefined,
+          color: typeof selection.color === 'string' ? selection.color : undefined
+        }
+      };
+    }
+
+    if (!Array.isArray(product.productDetails)) return null;
+
+    const hasIds = selection.productDetailsId !== undefined ||
+      selection.productVariantId !== undefined;
+
+    if (hasIds) {
+      if (!Number.isSafeInteger(selection.productDetailsId) ||
+          !Number.isSafeInteger(selection.productVariantId) ||
+          selection.productDetailsId! <= 0 ||
+          selection.productVariantId! <= 0) return null;
+    } else if (!restoreLegacy || !this.normalize(selection.color) ||
+               !this.normalize(selection.size)) {
+      return null;
+    }
+
+    const colors: readonly ProductColorVariant[] = product.productDetails;
+    const matches = colors.flatMap(color => {
+      if (!color || color.productId !== product.id ||
+          !Number.isSafeInteger(color.id) || color.id <= 0 ||
+          typeof color.name !== 'string' ||
+          !Array.isArray(color.productVariants)) return [];
+
+      const selectedColor = hasIds
+        ? color.id === selection.productDetailsId
+        : this.normalize(color.name) === this.normalize(selection.color);
+      if (!selectedColor) return [];
+
+      const variants: readonly ProductSizeVariant[] = color.productVariants;
+      return variants
+        .filter(variant => variant &&
+          variant.productDetailsId === color.id &&
+          (hasIds
+            ? variant.id === selection.productVariantId
+            : this.normalize(variant.size) === this.normalize(selection.size)))
+        .map(variant => ({ color, variant }));
+    });
+
+    const match = matches[0];
+    if (matches.length !== 1 || !match) return null;
+    const { color, variant } = match;
+
+    if (!Number.isSafeInteger(variant.id) || variant.id <= 0 ||
+        !Number.isSafeInteger(variant.quantity) || variant.quantity < 0 ||
+        !Number.isFinite(variant.regularPrice) || variant.regularPrice < 0 ||
+        typeof variant.size !== 'string' ||
+        typeof variant.sku !== 'string' ||
+        !variant.sku.trim()) return null;
+
+    const colorImages: readonly ProductVariantImage[] = Array.isArray(color.productImages) ? color.productImages : [];
+    const images = colorImages
+      .map(item => item?.image)
+      .filter((image): image is string => typeof image === 'string' && !!image.trim());
+    const price = getVariantSellingPrice(variant);
+
+    return {
+      // Existing cart and checkout templates can keep using product.price,
+      // product.image and product.stock. This is a cart snapshot only.
+      product: {
+        ...product,
+        price,
+        originalPrice: variant.regularPrice > price ? variant.regularPrice : undefined,
+        stock: variant.quantity,
+        image: images[0] ?? product.image,
+        images: images.length ? images : product.images,
+        sku: variant.sku
+      },
+      variant: {
+        productDetailsId: color.id,
+        productVariantId: variant.id,
+        size: variant.size,
+        color: color.name,
+        sku: variant.sku
+      }
+    };
+  }
+
+  remainingQuantity(product: Product, variant: ProductVariant = {}): number {
+    const resolved = this.resolveSelection(product, variant);
+    if (!resolved) return 0;
+
+    const key = this.createKey(product.id, resolved.variant);
+    const inCart = this.items().find(item => item.key === key)?.quantity ?? 0;
+    return Math.max(0, this.quantityLimit(resolved.product) - inCart);
   }
 
   add(
@@ -110,67 +228,30 @@ export class CartService {
     quantity = 1,
     variant: ProductVariant = {}
   ): boolean {
-
-    if (
-      !this.ready() ||
-      !this.isValidProduct(product) ||
-      !Number.isInteger(quantity) ||
-      quantity <= 0
-    ) {
+    if (!this.ready() || !Number.isInteger(quantity) || quantity <= 0) {
       return false;
     }
 
-    const limit = this.quantityLimit(product);
+    const resolved = this.resolveSelection(product, variant);
+    if (!resolved) return false;
 
-    if (limit === 0) {
-      return false;
-    }
+    const key = this.createKey(product.id, resolved.variant);
+    const existing = this.items().find(item => item.key === key);
+    const nextQuantity = (existing?.quantity ?? 0) + quantity;
 
-    const key = this.createKey(
-      product.id,
-      variant
-    );
+    if (nextQuantity > this.quantityLimit(resolved.product)) return false;
 
-    const existing = this.items().find(
-      item => item.key === key
-    );
+    const nextItem: CartItem = {
+      key,
+      ...resolved,
+      quantity: nextQuantity
+    };
 
-    const nextQuantity =
-      (existing?.quantity ?? 0) + quantity;
-
-    if (nextQuantity > limit) {
-      return false;
-    }
-
-    if (existing) {
-
-      this.itemState.update(items =>
-        items.map(item =>
-          item.key === key
-            ? {
-                ...item,
-                product: { ...product },
-                quantity: nextQuantity
-              }
-            : item
-        )
-      );
-
-    } else {
-
-      this.itemState.update(items => [
-        ...items,
-        {
-          key,
-          product: { ...product },
-          variant: { ...variant },
-          quantity
-        }
-      ]);
-    }
+    this.itemState.update(items => existing
+      ? items.map(item => item.key === key ? nextItem : item)
+      : [...items, nextItem]);
 
     this.persist();
-
     return true;
   }
 
@@ -309,41 +390,24 @@ export class CartService {
         continue;
       }
 
-      const variant: ProductVariant = {
-        size:
-          typeof item.variant?.size === 'string'
-            ? item.variant.size
-            : undefined,
-
-        color:
-          typeof item.variant?.color === 'string'
-            ? item.variant.color
-            : undefined
-      };
-
-      const limit =
-        this.quantityLimit(item.product);
-
-      if (limit < 1) {
-        continue;
-      }
-
-      const key = this.createKey(
-        item.product.id,
-        variant
+      const resolved = this.resolveSelection(
+        item.product,
+        item.variant ?? {},
+        true
       );
 
+      if (!resolved) continue;
+
+      const limit = this.quantityLimit(resolved.product);
+      if (limit < 1) continue;
+
+      const key = this.createKey(item.product.id, resolved.variant);
       const existing = restored.get(key);
 
       restored.set(key, {
         key,
-        product: item.product,
-        variant,
-        quantity: Math.min(
-          limit,
-          item.quantity +
-            (existing?.quantity ?? 0)
-        )
+        ...resolved,
+        quantity: Math.min(limit, item.quantity + (existing?.quantity ?? 0))
       });
     }
 
