@@ -1,0 +1,23 @@
+@if (navigationLoading()) {
+  <div class="navigation-progress" role="progressbar" aria-label="Loading page"><div></div></div>
+}
+<div class="toast-stack" aria-label="Notifications">
+  @for (item of toast.messages(); track item.id) {
+    <div class="toast-card" [class.warning]="item.kind === 'warning'" [class.error]="item.kind === 'error'"
+      (mouseenter)="toast.pause(item.id)" (mouseleave)="resumeWhenNotFocused(item.id, $event)"
+      (focusin)="toast.pause(item.id)" (focusout)="resumeWhenUnfocused(item.id, $event)">
+      <div class="toast-message" [attr.role]="item.kind === 'error' || item.kind === 'warning' ? 'alert' : 'status'">
+        <app-icon [name]="iconFor(item.kind)" [size]="23" />
+        <span>{{ item.message }}</span>
+      </div>
+      <button type="button" class="toast-close" aria-label="Dismiss notification" (click)="toast.dismiss(item.id)">
+        <app-icon name="close" [size]="18" />
+      </button>
+    </div>
+  }
+</div>
+@if (showBackToTop()) {
+  <button type="button" class="back-to-top" title="Back to top" aria-label="Back to top" (click)="backToTop()">
+    <app-icon name="arrow-up" [size]="23" />
+  </button>
+}

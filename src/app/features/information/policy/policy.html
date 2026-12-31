@@ -1,0 +1,50 @@
+<section class="container info-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><app-icon name="chevron-right" [size]="13" />
+    <a routerLink="/support">Help & Support</a><app-icon name="chevron-right" [size]="13" />
+    <span aria-current="page">{{ policy().title }}</span>
+  </nav>
+
+  <header class="policy-heading">
+    <span class="icon-tile"><app-icon [name]="policy().icon" [size]="29" /></span>
+    <div><h1>{{ policy().title }}</h1><p>{{ policy().description }}</p></div>
+  </header>
+
+  <div class="policy-layout">
+    <aside class="policy-sidebar">
+      <nav class="info-card related-policies" aria-label="Store policies">
+        <h2>Store Policies</h2>
+        @for (item of policyLinks; track item.route) {
+          <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page">
+            <app-icon [name]="item.icon" [size]="19" />
+            <span>{{ item.title }}</span>
+            <app-icon name="chevron-right" [size]="15" />
+          </a>
+        }
+      </nav>
+      <section class="info-card support-card">
+        <h2>Need assistance?</h2>
+        <p class="muted">See frequently asked questions about the storefront.</p>
+        <a routerLink="/support" class="text-link">Help & Support <app-icon name="arrow-right" [size]="16" /></a>
+      </section>
+    </aside>
+
+    <article class="info-card policy-document">
+      <div class="demo-note"><app-icon name="alert-circle" [size]="18" /><span><strong>Draft preview.</strong> These sections are placeholders for the store owner's approved policy. They are not final commercial or legal terms.</span></div>
+      @for (section of policy().sections; track section.heading) {
+        <section class="policy-section">
+          <h2>{{ section.heading }}</h2>
+          <p>{{ section.text }}</p>
+          @if (section.points?.length) {
+            <ul>@for (point of section.points; track point) { <li>{{ point }}</li> }</ul>
+          }
+          @if (section.link; as link) {
+            <a class="text-link" [routerLink]="link.route">{{ link.label }} <app-icon name="arrow-right" [size]="15" /></a>
+          }
+        </section>
+      }
+      <div class="policy-footer"><a routerLink="/contact" class="outline-button">Contact Us <app-icon name="arrow-right" [size]="16" /></a></div>
+    </article>
+  </div>
+</section>

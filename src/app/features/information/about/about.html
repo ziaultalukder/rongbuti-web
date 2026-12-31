@@ -1,0 +1,49 @@
+<section class="container info-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><app-icon name="chevron-right" [size]="13" /><span aria-current="page">About Us</span>
+  </nav>
+
+  <section class="about-hero">
+    <div class="about-intro">
+      <span class="brand-mark"><app-icon name="bag" [size]="22" /> rongbuti.</span>
+      <h1>{{ config.tagline }}</h1>
+      <p>{{ config.description }} Explore our collection, choose the styles that suit you, and find your next favorite.</p>
+      <a routerLink="/products" class="primary-button">Explore Products <app-icon name="arrow-right" [size]="17" /></a>
+    </div>
+    <div class="about-visual">
+      @if (heroImage(); as image) {
+        <img [src]="image" alt="Product from the Rongbuti collection" width="600" height="480" decoding="async" (error)="imageFailed(image)" />
+      } @else {
+        <div class="visual-fallback"><app-icon name="bag" [size]="90" /><span>rongbuti.</span></div>
+      }
+    </div>
+  </section>
+
+  <section class="about-story info-card">
+    <h2>About Rongbuti Store</h2>
+    <p>Rongbuti brings together fashion, lifestyle and everyday essentials in one storefront. Browse collections by category, discover product options, save your favorites and prepare your shopping cart in a simple, responsive experience.</p>
+  </section>
+
+  <div class="values-grid">
+    <article class="info-card value-card">
+      <span class="icon-tile"><app-icon name="shirt" [size]="25" /></span>
+      <h2>Find your style</h2>
+      <p class="muted">Explore categories, colors and sizes to find products that fit your preferences.</p>
+    </article>
+    <article class="info-card value-card">
+      <span class="icon-tile"><app-icon name="cart" [size]="25" /></span>
+      <h2>Shop with ease</h2>
+      <p class="muted">Use search, product filters, Quick View and your wishlist to make shopping easier.</p>
+    </article>
+    <article class="info-card value-card">
+      <span class="icon-tile"><app-icon name="headphones" [size]="25" /></span>
+      <h2>Here to help</h2>
+      <p class="muted">Find product, order and policy information in our help center.</p>
+    </article>
+  </div>
+
+  <section class="about-bottom">
+    <div><h2>Explore our collections</h2><p>Find the category that matches your needs.</p></div>
+    <a routerLink="/categories" class="outline-button">Shop by Category <app-icon name="arrow-right" [size]="17" /></a>
+  </section>
+</section>

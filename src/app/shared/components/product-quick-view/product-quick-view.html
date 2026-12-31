@@ -1,136 +1,165 @@
-<dialog
-  #quickViewDialog
-  class="quick-view-dialog"
-  aria-label="Product quick view"
-  (close)="onDialogClose()"
-  (click)="onBackdropClick($event)"
->
-
+<dialog #quickViewDialog class="quick-view-dialog" aria-label="Product quick view"
+  (close)="onDialogClose()" (click)="onBackdropClick($event)">
   <div class="quick-view-content">
-
-    <button
-      type="button"
-      class="close-button"
-      aria-label="Close quick view"
-      (click)="close()"
-    >
-      <app-icon name="close" [size]="24"/>
+    <button type="button" class="close-button" aria-label="Close quick view" (click)="close()">
+      <app-icon name="close" [size]="23" />
     </button>
 
-    <div class="quick-view-image">
-
-      @if (product().image && !imageFailed()) {
-
-        <img
-          [src]="product().image"
-          [alt]="product().name"
-          width="500"
-          height="600"
-          (error)="imageFailed.set(true)"
-        />
-
-      } @else {
-
-        <app-icon name="bag" [size]="100"/>
-
-      }
-
-    </div>
-
-    <div class="quick-view-information">
-
-      <span class="product-brand">
-        {{ product().brand }}
-      </span>
-
-      <h2>{{ product().name }}</h2>
-
-      <div class="product-prices">
-
-        <strong>
-          {{ product().price | currency:'BDT':'৳':'1.0-2' }}
-        </strong>
-
-        @if (
-          product().originalPrice &&
-          product().originalPrice! > product().price
-        ) {
-
-          <del>
-            {{ product().originalPrice | currency:'BDT':'৳':'1.0-2' }}
-          </del>
-
+    <section class="quick-view-gallery" aria-label="Product images">
+      <div class="quick-view-image">
+        @if (activeImage(); as image) {
+          @if (isImageAvailable(image)) {
+            <img [src]="image" [alt]="product().name + (selectedColor() ? ' - ' + selectedColor()?.name : '')"
+              width="500" height="600" decoding="async" (error)="markImageFailed(image)" />
+          } @else {
+            <app-icon name="bag" [size]="90" />
+          }
+        } @else {
+          <app-icon name="bag" [size]="90" />
         }
 
+        @if (discount() > 0) {
+          <span class="discount-badge">-{{ discount() }}%</span>
+        }
+
+        @if (images().length > 1) {
+          <button type="button" class="gallery-arrow previous" aria-label="Previous image" (click)="changeImage(-1)">
+            <app-icon name="chevron-left" [size]="21" />
+          </button>
+          <button type="button" class="gallery-arrow next" aria-label="Next image" (click)="changeImage(1)">
+            <app-icon name="chevron-right" [size]="21" />
+          </button>
+        }
+      </div>
+      @if (images().length > 1) {
+        <div class="thumbnail-list">
+          @for (image of images(); track image; let index = $index) {
+            <button type="button" class="thumbnail" [class.active]="selectedImageIndex() === index"
+              [attr.aria-pressed]="selectedImageIndex() === index" [attr.aria-label]="'View image ' + (index + 1)"
+              (click)="selectImage(index)">
+              @if (isImageAvailable(image)) {
+                <img [src]="image" alt="" width="72" height="72" loading="lazy" decoding="async" (error)="markImageFailed(image)" />
+              } @else {
+                <app-icon name="bag" [size]="24" />
+              }
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="quick-view-information">
+      <span class="product-brand">{{ product().brand ?? 'Rongbuti' }}</span>
+      <h2>{{ product().name }}</h2>
+
+      @if (currentSku()) {
+        <p class="product-sku">SKU: {{ currentSku() }}</p>
+      }
+
+      <div class="product-prices">
+        <strong>
+          {{ currentPrice() | currency:'BDT':'৳':'1.0-2' }}
+          @if (hasVariants() && !selectedVariant() && priceRange().max > priceRange().min) {
+            – {{ priceRange().max | currency:'BDT':'৳':'1.0-2' }}
+          }
+        </strong>
+        @if (discount() > 0) {
+          <del>{{ originalPrice() | currency:'BDT':'৳':'1.0-2' }}</del>
+        }
       </div>
 
-      <p
-        class="stock-status"
-        [class.out-of-stock]="product().stock === 0"
-      >
-        {{ product().stock > 0 ? 'In Stock' : 'Out of Stock' }}
+      <p class="stock-status" [class.out-of-stock]="currentStock() <= 0" aria-live="polite">
+        <span class="stock-dot"></span>
+        {{ currentStock() > 0 ? 'In Stock' : 'Out of Stock' }}
+        @if (currentStock() > 0 && selectionComplete()) {
+          ({{ currentStock() }} available)
+        }
       </p>
 
       @if (product().description) {
-
-        <p class="product-description">
-          {{ product().description }}
-        </p>
-
+        <p class="product-description">{{ product().description }}</p>
       }
 
-      @if (product().sizes?.length) {
-
+      @if (colors().length) {
         <div class="option-section">
-
-          <h3>Available Sizes</h3>
-
-          <div class="option-list">
-
-            @for (size of product().sizes; track size) {
-
-              <span>{{ size }}</span>
-
-            }
-
+          <div class="option-heading">
+            <h3>Color</h3>
+            <span>{{ selectedColor()?.name || 'Select color' }}</span>
           </div>
-
+          <div class="option-list color-options">
+            @for (color of colors(); track color.key) {
+              <button type="button" class="color-button"
+                [class.selected]="selectedColorKey() === color.key" [attr.aria-pressed]="selectedColorKey() === color.key"
+                [attr.aria-label]="color.name" [attr.title]="color.name" (click)="selectColor(color.key)">
+                <span class="swatch" [style.background-color]="color.code"></span>
+              </button>
+            }
+          </div>
         </div>
-
       }
 
-      @if (product().colors?.length) {
-
+      @if (sizes().length) {
         <div class="option-section">
-
-          <h3>Available Colors</h3>
-
-          <div class="option-list">
-
-            @for (color of product().colors; track color) {
-
-              <span>{{ color }}</span>
-
-            }
-
+          <div class="option-heading">
+            <h3>Size</h3>
+            <span>{{ selectedSize() || 'Select size' }}</span>
           </div>
-
+          <div class="option-list">
+            @for (option of sizes(); track option.size) {
+              <button type="button" class="size-button" [class.selected]="selectedSize() === option.size"
+                [attr.aria-pressed]="selectedSize() === option.size" [disabled]="!option.available"
+                [attr.title]="option.available ? option.size : option.size + ' - Not available in this color'"
+                (click)="selectSize(option.size)">{{ option.size }}</button>
+            }
+          </div>
         </div>
-
       }
 
-      <a
-        class="details-button"
-        [routerLink]="['/product', product().slug]"
-        (click)="close()"
-      >
-        View Full Details
+      <div class="quantity-row">
+        <div class="option-section">
+          <h3>Quantity</h3>
+          <div class="quantity-control">
+            <button type="button" aria-label="Decrease quantity" [disabled]="quantity() <= 1 || maximumQuantity() === 0"
+              (click)="decreaseQuantity()"><app-icon name="minus" [size]="17" /></button>
+            <span aria-live="polite">{{ quantity() }}</span>
+            <button type="button" aria-label="Increase quantity" [disabled]="quantity() >= maximumQuantity()"
+              (click)="increaseQuantity()"><app-icon name="plus" [size]="17" /></button>
+          </div>
+        </div>
+        <div class="total-price">
+          <span>Total Price</span>
+          <strong>{{ selectionComplete() ? (totalPrice() | currency:'BDT':'৳':'1.0-2') : '—' }}</strong>
+        </div>
+      </div>
 
-        <app-icon name="arrow-right" [size]="18"/>
+      @if (!selectionComplete() && currentStock() > 0) {
+        <p class="purchase-note">Select the required options to see the final price and add to cart.</p>
+      } @else if (cart.ready() && selectionComplete() && currentStock() > 0 && maximumQuantity() === 0) {
+        <p class="purchase-note">The available stock or cart quantity limit for this selection is already in your cart.</p>
+      }
+
+      <div class="purchase-actions">
+        <button type="button" class="add-cart-button" [disabled]="!canPurchase()" (click)="addToCart()">
+          <app-icon name="cart" [size]="20" /> Add to Cart
+        </button>
+        <button type="button" class="buy-now-button" [disabled]="!canPurchase()" (click)="buyNow()">
+          Buy Now <app-icon name="arrow-right" [size]="17" />
+        </button>
+      </div>
+
+      @if (message()) {
+        <div class="cart-message" [class.error]="messageType() === 'error'" role="status">
+          <app-icon [name]="messageType() === 'error' ? 'alert-circle' : 'check-circle'" [size]="19" />
+          <span>{{ message() }}</span>
+          @if (messageType() === 'success') {
+            <a routerLink="/cart" (click)="close()">View Cart</a>
+          }
+        </div>
+      }
+
+      <a class="details-button" [routerLink]="['/product', product().slug]" (click)="close()">
+        View Full Details <app-icon name="arrow-right" [size]="17" />
       </a>
-
-    </div>
-
+    </section>
   </div>
-
 </dialog>

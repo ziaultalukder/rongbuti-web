@@ -1,9 +1,5 @@
 import { Routes } from '@angular/router';
 
-const placeholder = () =>
-    import('./shared/components/placeholder-page/placeholder-page')
-        .then(m => m.PlaceholderPage);
-
 const productList = () =>
     import('./features/products/pages/product-list/product-list')
         .then(m => m.ProductList);
@@ -15,6 +11,9 @@ const accountPage = () =>
 const authPage = () =>
     import('./features/auth/auth')
         .then(m => m.Auth);
+
+const policyPage = () =>
+    import('./features/information/policy/policy').then(m => m.Policy);
 
 export const routes: Routes = [
     {
@@ -82,22 +81,22 @@ export const routes: Routes = [
             {
                 path: 'trending',
                 title: 'Trending | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Trending Products' }
+                loadComponent: productList,
+                data: { title: 'Trending Products', mode: 'trending' }
             },
 
             // Categories
             {
                 path: 'category/:slug',
                 title: 'Category | Rongbuti',
-                loadComponent: placeholder,
+                loadComponent: productList,
                 data: { title: 'Category' }
             },
             {
                 path: 'categories',
                 title: 'All Categories | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Shop By Category' }
+                loadComponent: () =>
+                    import('./features/categories/categories').then(m => m.Categories)
             },
 
             // Search & Wishlist
@@ -207,54 +206,54 @@ export const routes: Routes = [
             {
                 path: 'support',
                 title: 'Help & Support | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Help & Support' }
+                loadComponent: () =>
+                    import('./features/information/support/support').then(m => m.Support)
             },
             {
                 path: 'about',
                 title: 'About Us | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'About Us' }
+                loadComponent: () =>
+                    import('./features/information/about/about').then(m => m.About)
             },
             {
                 path: 'contact',
                 title: 'Contact Us | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Contact Us' }
+                loadComponent: () =>
+                    import('./features/information/contact/contact').then(m => m.Contact)
             },
 
             // Policy Pages
             {
                 path: 'shipping-policy',
                 title: 'Shipping Policy | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Shipping Policy' }
+                loadComponent: policyPage,
+                data: { policyKey: 'shipping' }
             },
             {
                 path: 'return-policy',
                 title: 'Return & Refund Policy | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Return & Refund Policy' }
+                loadComponent: policyPage,
+                data: { policyKey: 'returns' }
             },
             {
                 path: 'terms-and-conditions',
                 title: 'Terms & Conditions | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Terms & Conditions' }
+                loadComponent: policyPage,
+                data: { policyKey: 'terms' }
             },
             {
                 path: 'privacy-policy',
                 title: 'Privacy Policy | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Privacy Policy' }
+                loadComponent: policyPage,
+                data: { policyKey: 'privacy' }
             },
 
             // 404 — Always Last
             {
                 path: '**',
                 title: 'Page Not Found | Rongbuti',
-                loadComponent: placeholder,
-                data: { title: 'Page Not Found' }
+                loadComponent: () =>
+                    import('./features/information/not-found/not-found').then(m => m.NotFound)
             }
         ]
     }

@@ -27,6 +27,7 @@ import type {
 import {
   BrowserStorageService
 } from './browser-storage.service';
+import { ToastService } from './toast.service';
 
 @Injectable({
   providedIn: 'root'
@@ -35,6 +36,8 @@ export class CartService {
 
   private readonly storage =
     inject(BrowserStorageService);
+
+  private readonly toast = inject(ToastService);
 
   private readonly storageKey =
     'rongbuti.cart.v1';
@@ -252,6 +255,10 @@ export class CartService {
       : [...items, nextItem]);
 
     this.persist();
+    this.toast.show(this.persistenceFailed()
+      ? 'Added to cart, but changes could not be saved in this browser.'
+      : product.name + ' added to your cart.',
+      this.persistenceFailed() ? 'warning' : 'success');
     return true;
   }
 
@@ -328,11 +335,17 @@ export class CartService {
       return;
     }
 
+    const existed = this.items().some(item => item.key === key);
+
     this.itemState.update(items =>
       items.filter(item => item.key !== key)
     );
 
     this.persist();
+    if (existed) this.toast.show(this.persistenceFailed()
+      ? 'Item removed, but changes could not be saved in this browser.'
+      : 'Item removed from your cart.',
+      this.persistenceFailed() ? 'warning' : 'info');
   }
 
   clear(): void {

@@ -38,6 +38,8 @@ export class CategoryMenu {
 
   readonly retry = output<void>();
 
+  readonly directorySelected = output<void>();
+
   readonly activePath =
     signal<readonly Category[]>([]);
 

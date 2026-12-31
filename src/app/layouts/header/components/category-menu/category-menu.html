@@ -38,7 +38,13 @@
         <div class="category-column">
 
             <div class="column-heading">
-                {{ column.title }}
+                @if (level === 0) {
+                    <a class="directory-link" routerLink="/categories" (click)="directorySelected.emit()">
+                        {{ column.title }} <app-icon name="arrow-right" [size]="15" />
+                    </a>
+                } @else {
+                    {{ column.title }}
+                }
             </div>
 
             <div class="column-items">

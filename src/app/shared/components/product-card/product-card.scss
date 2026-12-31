@@ -428,3 +428,36 @@
     transition: none;
   }
 }
+/* Usable touch targets without changing desktop card layout. */
+@media (pointer: coarse) {
+  .quick-view-button, .product-button { min-height: 44px; }
+  .wishlist-button { width: 40px; height: 40px; }
+}
+
+/* Quick View code loads on demand; feedback does not change normal card sizing. */
+.quick-view-feedback {
+  position: fixed;
+  z-index: 110;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-secondary);
+  box-shadow: var(--shadow-md);
+  font-size: 13px;
+  text-align: center;
+}
+.quick-view-feedback a { color: var(--color-primary); font-weight: 600; text-decoration: underline; }
+.dismiss-feedback { margin-left: 8px; color: var(--color-text-secondary); background: transparent; border: 0; text-decoration: underline; min-height: 36px; }
+
+/* Summary-only cards keep the existing layout while purchase actions are unavailable. */
+.product-button.summary-only,
+.quick-view-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  pointer-events: none;
+}

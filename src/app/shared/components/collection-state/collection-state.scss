@@ -1,0 +1,9 @@
+:host { display: block; min-width: 0; }
+.collection-state { min-height: 245px; padding: 34px 20px; border: 1px solid var(--color-border, #dce4e1); border-radius: var(--radius-lg, 12px); background: var(--color-surface, #fff); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 11px; }
+.state-icon { width: 76px; height: 76px; border-radius: 50%; background: var(--color-accent,#e5f1eb); color: var(--color-primary,#176B52); display: grid; place-items: center; }
+.error-state .state-icon { background: #fff1e6; color: #b45309; }
+h2 { color: var(--color-secondary, #132d29); font-size: 20px; margin: 0; }
+p { max-width: 390px; color: var(--color-text-secondary, #65726d); line-height: 1.6; font-size: 14px; margin: 0; }
+.state-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; min-height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-md, 8px); background: var(--color-primary,#176B52); color: #fff; font-weight: 600; font-size: 13px; text-decoration: none; }
+.state-button:hover { background: var(--color-primary-hover,#11543f); }
+@media (max-width: 575px) { .collection-state { min-height: 220px; padding: 24px 16px; } h2 { font-size: 18px; } }

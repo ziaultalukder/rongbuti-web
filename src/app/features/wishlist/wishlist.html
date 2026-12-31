@@ -12,7 +12,7 @@
     <a routerLink="/products" class="continue-link">Continue Shopping <app-icon name="arrow-right" [size]="16" /></a>
   </div>
   @if (!wishlist.ready()) {
-    <div class="empty-state" role="status">Loading your wishlist...</div>
+    <app-loading-skeleton label="Loading your wishlist" [count]="4" />
   } @else {
     @if (wishlist.persistenceFailed()) {
       <p class="notice error" role="alert">Wishlist changes may not be saved in this browser.</p>
@@ -25,12 +25,8 @@
       </div>
     }
     @if (wishlist.count() === 0) {
-      <div class="empty-state">
-        <div class="empty-icon"><app-icon name="heart" [size]="48" /></div>
-        <h2>Your wishlist is empty</h2>
-        <p>Tap the heart on any product to save it for later.</p>
-        <a routerLink="/products" class="primary-button">Browse Products</a>
-      </div>
+      <app-collection-state icon="heart" heading="Your wishlist is empty"
+        description="Tap the heart on any product to save it for later." actionLabel="Browse Products" route="/products" />
     } @else {
       <div class="toolbar">
         <strong aria-live="polite">{{ wishlist.count() }} saved {{ wishlist.count() === 1 ? 'product' : 'products' }}</strong>

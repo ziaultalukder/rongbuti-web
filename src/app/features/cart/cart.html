@@ -14,28 +14,15 @@
 
     @if (!cart.ready()) {
 
-    <div class="empty-state">
-        <p>Loading your cart...</p>
-    </div>
+    <app-loading-skeleton variant="cart" label="Loading your cart" [count]="3" />
 
     } @else if (cart.isEmpty()) {
 
-    <div class="empty-state">
-
-        <app-icon name="bag" [size]="64" />
-
-        <h2>Your cart is empty</h2>
-
-        <p>
-            Explore our products and find
-            something you love.
-        </p>
-
-        <a routerLink="/" class="primary-button">
-            Continue Shopping
-        </a>
-
-    </div>
+    @if (cart.persistenceFailed()) {
+      <p class="storage-warning" role="alert">Cart changes could not be saved in this browser.</p>
+    }
+    <app-collection-state heading="Your cart is empty" description="Explore our products and find something you love."
+        actionLabel="Continue Shopping" route="/products" />
 
     } @else {
 
@@ -49,7 +36,7 @@
                     Cart Items ({{ cart.itemCount() }})
                 </h3>
 
-                <button type="button" class="clear-button" (click)="cart.clear()">
+                <button type="button" class="clear-button" (click)="clearCart()">
                     Clear Cart
                 </button>
 

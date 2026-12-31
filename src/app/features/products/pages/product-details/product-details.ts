@@ -1,7 +1,6 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { ProductVariant } from '../../../../core/models/product.model';
 import { ProductService } from '../../../../core/services/product.service';
@@ -9,8 +8,11 @@ import { CartService } from '../../../../core/services/cart.service';
 import { WishlistService } from '../../../../core/services/wishlist.service';
 import { ProductCard } from '../../../../shared/components/product-card/product-card';
 import { Icon } from '../../../../shared/components/icon/icon';
+import { RecentlyViewed } from '../../../../shared/components/recently-viewed/recently-viewed';
+import { RecentProductsService } from '../../../../core/services/recent-products.service';
 import type { ProductColorVariant } from '../../../../core/models/product-variant.model';
 import { getVariantSellingPrice } from '../../../../core/models/product-variant.model';
+import { findVariantChoice } from '../../../../core/seo/product-schema';
 
 type ProductTab =
   | 'description'
@@ -24,7 +26,8 @@ type ProductTab =
     CurrencyPipe,
     RouterLink,
     ProductCard,
-    Icon
+    Icon,
+    RecentlyViewed
   ],
   templateUrl: './product-details.html',
   styleUrl: './product-details.scss'
@@ -34,12 +37,11 @@ export class ProductDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly productService = inject(ProductService);
-  private readonly titleService = inject(Title);
-  private readonly metaService = inject(Meta);
   readonly cart = inject(CartService);
   readonly imageZoomed = signal(false);
   readonly zoomOrigin = signal('50% 50%');
   readonly wishlist = inject(WishlistService);
+  private readonly recent = inject(RecentProductsService);
 
   readonly colorVariants = computed<readonly ProductColorVariant[]>(() => {
     return this.product()?.productDetails ?? [];
@@ -106,6 +108,9 @@ export class ProductDetails {
         this.route.snapshot.paramMap
     }
   );
+
+  private readonly queryParams = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+  private readonly requestedVariantId = computed(() => this.queryParams().get('variant'));
 
   readonly slug = computed(() =>
     this.params().get('slug') ?? ''
@@ -345,8 +350,8 @@ export class ProductDetails {
     effect(() => {
 
       this.slug();
-
-      this.selectedSize.set('');
+      const choice = findVariantChoice(this.product(), this.requestedVariantId());
+      this.selectedSize.set(choice?.variant.size ?? '');
 
       const colors = this.colorVariants();
 
@@ -357,7 +362,7 @@ export class ProductDetails {
       ) ?? colors[0];
 
       this.selectedColor.set(
-        defaultColor?.name ?? this.availableColors()[0] ?? ''
+        choice?.color.name ?? defaultColor?.name ?? this.availableColors()[0] ?? ''
       );
 
       this.quantity.set(1);
@@ -377,40 +382,11 @@ export class ProductDetails {
       }
     });
 
-    /* Dynamic SEO */
-
+    // Dynamic title, metadata and all JSON-LD are owned by SeoTitleStrategy.
+    // Recording history is independent of variant query selections.
     effect(() => {
-
       const product = this.product();
-
-      if (!product) {
-
-        this.titleService.setTitle(
-          'Product Not Found | Rongbuti'
-        );
-
-        this.metaService.updateTag({
-          name: 'description',
-          content: 'Product not found.'
-        });
-
-        return;
-      }
-
-      this.titleService.setTitle(
-        `${product.name} | Rongbuti Store`
-      );
-
-      this.metaService.updateTag({
-
-        name: 'description',
-
-        content:
-          product.description ??
-          `Explore ${product.name} at Rongbuti Store.`
-
-      });
-
+      if (product) untracked(() => this.recent.record(product.id));
     });
   }
 

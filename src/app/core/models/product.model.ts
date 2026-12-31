@@ -11,6 +11,7 @@ export interface Product {
   readonly originalPrice?: number;
   readonly description?: string;
   readonly categoryId?: number;
+  readonly categoryName?: string;
 
   readonly categorySlugs?: readonly string[];
   readonly brand?: string;
@@ -20,6 +21,7 @@ export interface Product {
 
   readonly isNew?: boolean;
   readonly isFeatured?: boolean;
+  readonly isTrending?: boolean;
   readonly createdAt?: string;
 
   readonly sku?: string;

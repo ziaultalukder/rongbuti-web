@@ -1,0 +1,25 @@
+<section class="container info-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><app-icon name="chevron-right" [size]="13" /><span aria-current="page">Page Not Found</span>
+  </nav>
+  <section class="info-card not-found-card">
+    <div class="error-visual" role="img" aria-label="404">
+      <span aria-hidden="true">4</span>
+      <span class="error-icon" aria-hidden="true"><app-icon name="search" [size]="55" /></span>
+      <span aria-hidden="true">4</span>
+    </div>
+    <h1>Page not found</h1>
+    <p class="muted">The page you are looking for may have moved or no longer exists. Let's help you find what you need.</p>
+    <form class="not-found-search" role="search" (submit)="$event.preventDefault(); searchProducts()">
+      <app-icon name="search" [size]="20" />
+      <input #searchInput type="search" aria-label="Search products" placeholder="Search products..." maxlength="200"
+        [value]="query()" (input)="query.set(searchInput.value)" />
+      <button type="submit" class="primary-button" [disabled]="!query().trim()">Search</button>
+    </form>
+    <div class="not-found-actions">
+      <a routerLink="/" class="primary-button"><app-icon name="home" [size]="18" /> Back to Home</a>
+      <a routerLink="/products" class="outline-button">Browse Products <app-icon name="arrow-right" [size]="17" /></a>
+    </div>
+    <a routerLink="/support" class="text-link">Need help? Contact Support</a>
+  </section>
+</section>

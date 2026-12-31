@@ -1,0 +1,15 @@
+<section class="subcategory-strip" aria-label="Shop subcategories">
+            <div class="subcategory-heading">
+                <h2>Shop {{ title() }}</h2>
+                <a routerLink="/categories">All Categories <app-icon name="arrow-right" [size]="15" /></a>
+            </div>
+            <nav class="subcategory-options">
+                @for (entry of entries(); track entry.category.id) {
+                    <a [routerLink]="['/category', entry.category.slug]">
+                        <span>{{ entry.category.displayName || entry.category.name }}</span>
+                        <span class="subcategory-count">{{ entry.count }}</span>
+                        <app-icon name="chevron-right" [size]="14" />
+                    </a>
+                }
+            </nav>
+        </section>

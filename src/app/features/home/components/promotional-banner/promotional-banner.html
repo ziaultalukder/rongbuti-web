@@ -3,7 +3,7 @@
 
     @if (banner().image) {
 
-    <img class="promo-image" [src]="banner().image" alt="" width="600" height="300" />
+    <img class="promo-image" [src]="banner().image" alt="" width="600" height="300" loading="eager" decoding="async" fetchpriority="low" />
 
     <div class="promo-overlay"></div>
 

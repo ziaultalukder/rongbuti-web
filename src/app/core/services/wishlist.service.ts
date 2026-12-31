@@ -9,6 +9,7 @@ import {
 import {
     BrowserStorageService
 } from './browser-storage.service';
+import { ToastService } from './toast.service';
 
 @Injectable({
     providedIn: 'root'
@@ -17,6 +18,8 @@ export class WishlistService {
 
     private readonly storage =
         inject(BrowserStorageService);
+
+    private readonly toast = inject(ToastService);
 
     private readonly storageKey =
         'rongbuti.wishlist.v1';
@@ -80,6 +83,7 @@ export class WishlistService {
             return;
         }
 
+        const wasSaved = this.contains(productId);
         this.itemState.update(items =>
             items.includes(productId)
                 ? items.filter(id => id !== productId)
@@ -87,6 +91,7 @@ export class WishlistService {
         );
 
         this.persist();
+        this.notify(wasSaved ? 'Removed from your wishlist.' : 'Added to your wishlist.', wasSaved);
     }
 
     remove(productId: number): void {
@@ -95,11 +100,13 @@ export class WishlistService {
             return;
         }
 
+        const existed = this.contains(productId);
         this.itemState.update(items =>
             items.filter(id => id !== productId)
         );
 
         this.persist();
+        if (existed) this.notify('Removed from your wishlist.', true);
     }
 
     clear(): void {
@@ -108,9 +115,18 @@ export class WishlistService {
             return;
         }
 
+        const hadItems = this.count() > 0;
         this.itemState.set([]);
 
         this.persist();
+        if (hadItems) this.notify('Wishlist cleared.', true);
+    }
+
+    private notify(message: string, informational: boolean): void {
+        this.toast.show(this.persistenceFailed()
+            ? 'Wishlist changed, but could not be saved in this browser.'
+            : message,
+            this.persistenceFailed() ? 'warning' : informational ? 'info' : 'success');
     }
 
     private persist(): void {

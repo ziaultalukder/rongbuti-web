@@ -1,0 +1,106 @@
+<section class="container info-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a><app-icon name="chevron-right" [size]="13" /><span aria-current="page">Contact Us</span>
+  </nav>
+  <header class="page-heading">
+    <div><h1>Contact Us</h1><p>Have a question about a product, order or your account?</p></div>
+    <a routerLink="/support" class="text-link"><app-icon name="headphones" [size]="19" /> Help Center</a>
+  </header>
+
+  <div class="contact-layout">
+    <section class="info-card contact-form-card">
+      <h2>Send a Message</h2>
+      <p class="muted form-description">Choose a topic and provide the details of your inquiry.</p>
+      <div class="demo-note"><app-icon name="alert-circle" [size]="17" /><span>Demo contact form. Use test information only. Messages are not sent or saved.</span></div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="contact-name">Full Name <span>*</span></label>
+            <input id="contact-name" formControlName="fullName" type="text" autocomplete="name"
+              placeholder="Your name" maxlength="100" required
+              [attr.aria-invalid]="invalid(form.controls.fullName)" [attr.aria-describedby]="invalid(form.controls.fullName) ? 'contact-name-error' : null" />
+            @if (invalid(form.controls.fullName)) {
+              <p class="field-error" id="contact-name-error">Enter at least 2 characters for your name.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="contact-email">Email Address <span>*</span></label>
+            <input id="contact-email" formControlName="email" type="email" autocomplete="email"
+              placeholder="you@example.com" maxlength="150" required
+              [attr.aria-invalid]="invalid(form.controls.email)" [attr.aria-describedby]="invalid(form.controls.email) ? 'contact-email-error' : null" />
+            @if (invalid(form.controls.email)) {
+              <p class="field-error" id="contact-email-error">Enter a valid email address.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="contact-topic">Topic <span>*</span></label>
+            <select id="contact-topic" formControlName="topic" required
+              [attr.aria-invalid]="invalid(form.controls.topic)" [attr.aria-describedby]="invalid(form.controls.topic) ? 'contact-topic-error' : null">
+              <option value="">Select a topic</option>
+              @for (topic of topics; track topic) { <option [value]="topic">{{ topic }}</option> }
+            </select>
+            @if (invalid(form.controls.topic)) {
+              <p class="field-error" id="contact-topic-error">Choose a topic.</p>
+            }
+          </div>
+          <div class="field">
+            <label for="contact-order">Order Reference <small>(optional)</small></label>
+            <input id="contact-order" formControlName="orderReference" type="text" maxlength="100"
+              placeholder="Order or invoice number" [attr.aria-invalid]="invalid(form.controls.orderReference)" />
+            @if (invalid(form.controls.orderReference)) {
+              <p class="field-error">Use a reference of no more than 100 characters.</p>
+            }
+          </div>
+          <div class="field full-width">
+            <label for="contact-message">Message <span>*</span></label>
+            <textarea id="contact-message" formControlName="message" rows="6" maxlength="1500"
+              required placeholder="How can we help?"
+              [attr.aria-invalid]="invalid(form.controls.message)" [attr.aria-describedby]="invalid(form.controls.message) ? 'contact-message-error' : null"></textarea>
+            @if (invalid(form.controls.message)) {
+              <p class="field-error" id="contact-message-error">Enter a message between 10 and 1,500 characters.</p>
+            }
+          </div>
+        </div>
+        <button type="submit" class="primary-button"><app-icon name="mail" [size]="18" /> Submit Demo Message</button>
+      </form>
+
+      @if (completed()) {
+        <div class="form-feedback" role="status">
+          <app-icon name="check-circle" [size]="22" />
+          <div><strong>Demo form validated</strong><p>No message was sent. Your form has been cleared.</p></div>
+        </div>
+      }
+    </section>
+
+    <aside class="contact-sidebar">
+      <section class="info-card">
+        <h2>Get In Touch</h2>
+        @if (contacts.length) {
+          @for (contact of contacts; track contact.label) {
+            <div class="contact-item">
+              <span class="icon-tile"><app-icon [name]="contact.icon" [size]="22" /></span>
+              <div><strong>{{ contact.label }}</strong>
+                @if (contact.href) { <a [href]="contact.href">{{ contact.value }}</a> }
+                @else { <p>{{ contact.value }}</p> }
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="contact-item">
+            <span class="icon-tile"><app-icon name="headphones" [size]="26" /></span>
+            <div><strong>Customer Support</strong><p>Email, phone and business hours are not configured for this preview.</p></div>
+          </div>
+        }
+      </section>
+
+      <section class="info-card quick-help">
+        <h2>Quick Help</h2>
+        <a routerLink="/order-tracking"><app-icon name="truck" [size]="21" /><span>Track Your Order</span><app-icon name="chevron-right" [size]="16" /></a>
+        <a routerLink="/shipping-policy"><app-icon name="bag" [size]="21" /><span>Shipping Information</span><app-icon name="chevron-right" [size]="16" /></a>
+        <a routerLink="/return-policy"><app-icon name="refresh" [size]="21" /><span>Returns & Refunds</span><app-icon name="chevron-right" [size]="16" /></a>
+        <a routerLink="/support"><app-icon name="headphones" [size]="21" /><span>Frequently Asked Questions</span><app-icon name="chevron-right" [size]="16" /></a>
+      </section>
+    </aside>
+  </div>
+</section>

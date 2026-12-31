@@ -8,16 +8,25 @@
 
         <app-icon name="chevron-right" [size]="13" />
 
-        <a routerLink="/products">Products</a>
-
-        @if (categorySlug() || mode() !== 'all') {
-
-        <app-icon name="chevron-right" [size]="13" />
-
-        <span aria-current="page">
-            {{ pageTitle() }}
-        </span>
-
+        @if (categorySlug()) {
+            <a routerLink="/categories">Categories</a>
+            @for (category of categoryPath(); track category.id; let last = $last) {
+                <app-icon name="chevron-right" [size]="13" />
+                @if (last) {
+                    <span aria-current="page">{{ category.displayName || category.name }}</span>
+                } @else {
+                    <a [routerLink]="['/category', category.slug]">{{ category.displayName || category.name }}</a>
+                }
+            } @empty {
+                <app-icon name="chevron-right" [size]="13" />
+                <span aria-current="page">{{ pageTitle() }}</span>
+            }
+        } @else {
+            <a routerLink="/products">Products</a>
+            @if (mode() !== 'all') {
+                <app-icon name="chevron-right" [size]="13" />
+                <span aria-current="page">{{ pageTitle() }}</span>
+            }
         }
 
     </nav>
@@ -48,7 +57,7 @@
             </h1>
 
             <p>
-                Discover our collection of products.
+                {{ isTrending() ? 'Explore selected products from our catalog.' : 'Discover our collection of products.' }}
             </p>
 
         </div>
@@ -65,7 +74,7 @@
 
             @for (image of [categoryBanner().image]; track image) {
 
-            <img class="category-banner-image" [src]="image" alt="" width="1200" height="300"
+            <img class="category-banner-image" [src]="image" alt="" width="1200" height="300" decoding="async" fetchpriority="high" loading="eager"
                 (error)="onBannerImageError($event)" />
 
             }
@@ -77,9 +86,13 @@
     </section>
     }
 
+    @if (childCategories().length) {
+        <app-category-strip [title]="pageTitle()" [entries]="childCategories()" />
+    }
+
     <!-- Mobile Filter Toggle -->
 
-    <button type="button" class="mobile-filter-button" [attr.aria-expanded]="filterOpen()"
+    <button #filterToggle type="button" class="mobile-filter-button" [attr.aria-expanded]="filterOpen()"
         aria-controls="product-filter-panel" (click)="toggleFilters()">
 
         <app-icon name="menu" [size]="18" />
@@ -104,9 +117,10 @@
 
         <div id="product-filter-panel" class="sidebar" [class.mobile-open]="filterOpen()">
 
-            <app-product-filter [searchMode]="isSearch()" [filters]="filters()" [options]="filterOptions()" (filterChange)="updateFilters($event)"
+            <app-product-filter [searchMode]="usesCollectionCategoryFilter()" [filters]="filters()" [options]="filterOptions()" (filterChange)="updateFilters($event)"
                 (resetFilters)="resetFilters()" />
 
+            <button type="button" class="mobile-filter-done" (click)="closeFilters(); filterToggle.focus()">Show Results <app-icon name="arrow-right" [size]="16" /></button>
         </div>
 
         <!-- Product Content -->
@@ -124,10 +138,10 @@
 
                 </span>
 
-                @if (isSearch() && searchCategories().length) {
+                @if (usesCollectionCategoryFilter() && searchCategories().length) {
                 <div class="sorting-control">
                     <label for="search-category">Category:</label>
-                    <select id="search-category" aria-label="Filter search by category"
+                    <select id="search-category" aria-label="Filter collection by category"
                         [value]="searchCategory()" (change)="changeCategory($event)">
                         <option value="">All Categories</option>
                         @for (category of searchCategories(); track category) {
@@ -197,7 +211,12 @@
 
             <!-- Product Grid -->
 
-            @if (products().length) {
+            @if (categoryPending()) {
+                <app-loading-skeleton label="Loading category products" [count]="8" />
+            } @else if (categoryLoadError()) {
+                <app-collection-state icon="alert-circle" [error]="true" heading="Unable to load category"
+                    description="Please try loading the categories again." actionLabel="Try Again" (action)="retryCategories()" />
+            } @else if (products().length) {
 
             <div class="product-grid">
 
@@ -212,8 +231,8 @@
 
             </div>
 
-            @if (isSearch() && pageCount() > 1) {
-                <nav class="pagination" aria-label="Search result pages">
+            @if (usesPagination() && pageCount() > 1) {
+                <nav class="pagination" aria-label="Product pages">
                     <button type="button" [disabled]="currentPage() === 1"
                         (click)="changePage(currentPage() - 1)">
                         <app-icon name="chevron-left" [size]="16" /> Previous
@@ -227,46 +246,20 @@
             }
             } @else {
 
-            <div class="empty-state">
-
-                <div class="empty-icon">
-
-                    <app-icon name="search" [size]="48" />
-
-                </div>
-
-                <h2>No products found</h2>
-
-                @if (activeFilters().length) {
-
-                <p>
-                    Try adjusting your filters
-                    to find more products.
-                </p>
-
-                <button type="button" class="browse-button" (click)="resetFilters()">
-                    Clear All Filters
-                </button>
-
-                } @else if (isSearch()) {
-
-                <p>{{ searchQuery() ? 'Try a different keyword, SKU or product name.' : 'Use the search bar above to find a product.' }}</p>
-                <a routerLink="/products" class="browse-button">Browse All Products</a>
-
-                } @else {
-
-                <p>
-                    There are currently no products
-                    in this collection.
-                </p>
-
-                <a routerLink="/products" class="browse-button">
-                    Browse All Products
-                </a>
-
-                }
-
-            </div>
+            @if (activeFilters().length) {
+                <app-collection-state icon="search" heading="No products match your filters"
+                    description="Try adjusting your filters to find more products." actionLabel="Clear All Filters" (action)="resetFilters()" />
+            } @else if (isSearch()) {
+                <app-collection-state icon="search" heading="No products found"
+                    [description]="searchQuery() ? 'Try a different keyword, SKU or product name.' : 'Use the search bar above to find a product.'"
+                    actionLabel="Browse All Products" route="/products" />
+            } @else if (categorySlug()) {
+                <app-collection-state heading="No products in this category" description="Explore another category from our collection."
+                    actionLabel="Browse Categories" route="/categories" />
+            } @else {
+                <app-collection-state heading="No products available" description="There are currently no products in this collection."
+                    actionLabel="Browse All Products" route="/products" />
+            }
 
             }
 

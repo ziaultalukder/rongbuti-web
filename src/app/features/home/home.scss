@@ -1,22 +1,28 @@
-.demo-products {
+.home-products {
     padding-block: 16px 48px;
 }
 
 .section-heading {
     margin-bottom: 16px;
-
-    p {
-        margin-top: 6px;
-        color: var(--color-text-secondary);
-    }
 }
 
-.cart-message {
-    min-height: 24px;
-    margin-bottom: 12px;
+.products-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     color: var(--color-primary);
     font-size: 13px;
     font-weight: 600;
+
+    &:hover { text-decoration: underline; }
 }
 
 .product-grid {
@@ -25,87 +31,21 @@
     gap: 20px;
 }
 
-.product-card {
-    overflow: hidden;
+.empty-products {
+    padding: 24px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    transition: var(--transition-fast);
-
-    &:hover {
-        box-shadow: var(--shadow-md);
-    }
-}
-
-.product-placeholder {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1 / 1;
-    background: var(--color-accent);
-    color: var(--color-primary);
-}
-
-.product-content {
-    padding: 18px;
-
-    h4 {
-        font-size: 15px;
-    }
-}
-
-.product-price {
-    display: block;
-    margin-block: 10px 4px;
-    color: var(--color-primary);
-    font-size: 20px;
-}
-
-.stock-label {
-    margin-bottom: 14px;
-    color: var(--color-success);
-    font-size: 12px;
-}
-
-.add-cart-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    padding: 11px;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: var(--color-primary);
-    color: #ffffff;
-    font-weight: 600;
-
-    &:hover:not(:disabled) {
-        background: var(--color-primary-hover);
-    }
-
-    &:disabled {
-        opacity: 0.5;
-    }
+    color: var(--color-text-secondary);
+    text-align: center;
 }
 
 @media (max-width: 991px) {
-    .product-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 575px) {
-    .product-grid {
-        gap: 12px;
-    }
-
-    .product-content {
-        padding: 12px;
-    }
-
-    .add-cart-button {
-        font-size: 12px;
-    }
+    .product-grid { gap: 12px; }
+    .home-products { padding-block: 12px 32px; }
 }
 
 /* ==============================

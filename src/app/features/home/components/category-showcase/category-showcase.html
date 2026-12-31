@@ -45,7 +45,7 @@
     </div>
 
     } @else if (
-    loading() || !categories().length
+    !categoryService.loaded()
     ) {
 
     <!-- Loading Skeleton -->
@@ -67,6 +67,13 @@
 
         }
 
+    </div>
+
+    } @else if (!categories().length) {
+
+    <div class="category-status">
+        <p>No categories available.</p>
+        <a routerLink="/products">Browse Products</a>
     </div>
 
     } @else {
@@ -91,7 +98,7 @@
 
                 @if (category.image) {
 
-                <img [src]="category.image" alt="" width="120" height="120" loading="lazy" />
+                <img [src]="category.image" alt="" width="120" height="120" loading="lazy" decoding="async" />
 
                 } @else {
 

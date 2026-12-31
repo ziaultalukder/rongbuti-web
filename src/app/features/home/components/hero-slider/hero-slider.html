@@ -21,7 +21,7 @@
 
             }
 
-            <img [src]="banner.desktopImage" alt="" fetchpriority="high" loading="eager" width="1200" height="600" />
+            <img [src]="banner.desktopImage" alt="" [attr.fetchpriority]="activeIndex() === 0 ? 'high' : 'auto'" loading="eager" decoding="async" width="1200" height="600" />
 
         </picture>
 

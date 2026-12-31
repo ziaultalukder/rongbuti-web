@@ -145,7 +145,7 @@
 
                     <app-category-menu [categories]="categories()" [loading]="categoryService.loading()"
                         [error]="categoryService.error()" (selected)="closePanels()"
-                        (retry)="categoryService.loadCategories()" />
+                        (directorySelected)="closePanels()" (retry)="categoryService.loadCategories()" />
 
                 </div>
 
@@ -240,6 +240,9 @@
         <div class="sidebar-categories">
 
             <h4>Shop By Category</h4>
+            <a routerLink="/categories" (click)="closePanels()">
+                View All Categories <app-icon name="chevron-right" [size]="16" />
+            </a>
 
             @if (categoryService.loading()) {
 

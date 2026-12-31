@@ -1,0 +1,107 @@
+:host { display: block; }
+
+.categories-page { padding-block: 24px 60px; }
+
+.breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    color: var(--color-text-secondary); font-size: 12px; margin-bottom: 24px;
+    a:hover { color: var(--color-primary); }
+}
+
+.page-heading {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 14px; margin-bottom: 26px;
+    h1 { color: var(--color-secondary); font-size: clamp(26px, 3vw, 36px); margin-bottom: 8px; }
+    p { color: var(--color-text-secondary); font-size: 14px; }
+}
+
+.view-all, .shop-category-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--color-primary); font-size: 13px; font-weight: 600;
+    &:hover { text-decoration: underline; }
+}
+
+.directory-toolbar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 12px; margin-bottom: 20px;
+    > span { color: var(--color-text-secondary); font-size: 13px; }
+}
+
+.category-search {
+    display: flex; align-items: center; gap: 10px; width: min(100%, 440px);
+    padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    background: var(--color-surface); color: var(--color-text-secondary);
+    &:focus-within { border-color: var(--color-primary); }
+    input { min-width: 0; flex: 1; border: 0; outline: none; background: transparent; color: var(--color-text); }
+    button { border: 0; padding: 3px; background: transparent; color: var(--color-text-secondary); }
+}
+
+.category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+
+.category-card, .skeleton-card {
+    min-width: 0; overflow: hidden; background: var(--color-surface);
+    border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+}
+
+.category-cover {
+    display: flex; align-items: center; gap: 14px; padding: 18px;
+    background: var(--color-accent); color: var(--color-primary);
+    &:hover { background: #dceddf; }
+}
+
+.category-visual {
+    display: grid; place-items: center; flex: 0 0 76px; height: 76px;
+    overflow: hidden; border-radius: var(--radius-lg); background: var(--color-surface);
+    img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.category-information {
+    min-width: 0; flex: 1;
+    h2 { color: var(--color-secondary); font-size: 19px; overflow-wrap: anywhere; margin-bottom: 5px; }
+    span { color: var(--color-text-secondary); font-size: 12px; }
+}
+
+.subcategory-links { padding: 10px 15px; }
+.subcategory-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 9px; padding-left: calc(9px + var(--indent, 0px));
+    border-radius: var(--radius-md);
+    font-size: 13px; overflow-wrap: anywhere;
+    &.parent-link { color: var(--color-secondary); font-weight: 600; }
+    &:hover { background: var(--color-accent); color: var(--color-primary); }
+}
+
+.subcategory-count { color: var(--color-text-secondary); font-size: 11px; white-space: nowrap; }
+
+.shop-category-link {
+    display: flex; justify-content: space-between; padding: 14px 18px;
+    border-top: 1px solid var(--color-border);
+}
+
+.empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    min-height: 300px; padding: 36px 16px; text-align: center;
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    color: var(--color-primary);
+    h2 { color: var(--color-secondary); font-size: 21px; }
+    p { color: var(--color-text-secondary); font-size: 13px; }
+}
+
+.primary-button {
+    background: var(--color-primary); color: #fff; border: 0;
+    border-radius: var(--radius-md); padding: 12px 18px; font-weight: 600; font-size: 13px;
+}
+
+.skeleton-card { padding: 18px; }
+.skeleton-visual, .skeleton-line { border-radius: var(--radius-md); background: var(--color-accent); }
+.skeleton-visual { height: 90px; margin-bottom: 14px; }
+.skeleton-line { height: 13px; margin-top: 12px; &.short { width: 55%; } }
+
+@media (max-width: 991px) { .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (max-width: 575px) {
+    .categories-page { padding-block: 18px 32px; }
+    .category-grid { grid-template-columns: 1fr; gap: 12px; }
+    .directory-toolbar { align-items: start; flex-direction: column; }
+    .category-cover { padding: 14px; gap: 12px; }
+    .category-visual { flex-basis: 60px; height: 60px; }
+}

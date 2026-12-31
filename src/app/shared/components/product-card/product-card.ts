@@ -18,6 +18,7 @@ import {
 } from '../../../core/services/wishlist.service';
 
 import { Icon } from '../icon/icon';
+import { RecentProductsService } from '../../../core/services/recent-products.service';
 
 import {
   ProductQuickView
@@ -38,8 +39,11 @@ import {
 export class ProductCard {
 
   readonly product = input.required<Product>();
+  // The homepage API supplies summaries only, never purchase-ready SKU data.
+  readonly summaryOnly = input(false);
 
   readonly wishlist = inject(WishlistService);
+  private readonly recent = inject(RecentProductsService);
 
   readonly quickViewOpen = signal(false);
 
@@ -47,22 +51,28 @@ export class ProductCard {
     signal<readonly string[]>([]);
 
   readonly isWishlisted = computed(() =>
-    this.wishlist.contains(this.product().id)
+    !this.summaryOnly() && this.wishlist.contains(this.product().id)
   );
 
-  readonly primaryImage = computed(() =>
-    this.product().image ||
-    this.product().images?.[0] ||
-    ''
-  );
+  // Use the catalog thumbnail/gallery first, then a stocked color's real
+  // gallery if the thumbnail is missing or cannot be loaded.
+  private readonly displayImages = computed<readonly string[]>(() => {
+    const product = this.product();
+    const rootImages = [...new Set([product.image, ...(product.images ?? [])])]
+      .filter(image => !!image?.trim() && this.isImageAvailable(image));
+    if (rootImages.length) return rootImages;
 
-  readonly secondaryImage = computed(() =>
+    const colors = product.productDetails ?? [];
+    const defaultColor = colors.find(color =>
+      color.productVariants.some(variant => variant.quantity > 0)
+    ) ?? colors[0];
+    return [...new Set((defaultColor?.productImages ?? []).map(item => item.image))]
+      .filter(image => !!image?.trim() && this.isImageAvailable(image));
+  });
 
-    this.product().images?.find(
-      image => image !== this.primaryImage()
-    ) ?? ''
+  readonly primaryImage = computed(() => this.displayImages()[0] ?? '');
 
-  );
+  readonly secondaryImage = computed(() => this.displayImages()[1] ?? '');
 
   readonly hasVariants = computed(() =>
 
@@ -114,12 +124,15 @@ export class ProductCard {
   }
 
   toggleWishlist(): void {
+    if (this.summaryOnly()) return;
 
     this.wishlist.toggle(this.product().id);
   }
 
   openQuickView(): void {
+    if (this.summaryOnly()) return;
 
+    this.recent.record(this.product().id);
     this.quickViewOpen.set(true);
   }
 

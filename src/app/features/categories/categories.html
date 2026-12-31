@@ -1,0 +1,92 @@
+<section class="container categories-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <app-icon name="chevron-right" [size]="13" />
+    <span aria-current="page">All Categories</span>
+  </nav>
+
+  <div class="page-heading">
+    <div>
+      <h1>Shop by Category</h1>
+      <p>Browse our collections and find the products you need.</p>
+    </div>
+    <a routerLink="/products" class="view-all">All Products <app-icon name="arrow-right" [size]="17" /></a>
+  </div>
+
+  @if (categoryService.error()) {
+    <app-collection-state icon="alert-circle" [error]="true" heading="Unable to load categories"
+      [description]="categoryService.error() || 'Please try again.'" actionLabel="Try Again" (action)="categoryService.loadCategories()" />
+  } @else if (!categoryService.loaded()) {
+    <div class="category-grid" aria-busy="true" aria-label="Loading categories">
+      @for (item of skeletonItems; track item) {
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="skeleton-visual"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      }
+    </div>
+  } @else if (!categoryService.categories().length) {
+    <app-collection-state heading="No categories available" description="Browse the products currently in our catalog."
+      actionLabel="Browse Products" route="/products" />
+  } @else {
+    <div class="directory-toolbar">
+      <label class="category-search">
+        <app-icon name="search" [size]="20" />
+        <input type="search" #categorySearch [value]="search()" (input)="search.set(categorySearch.value)"
+          placeholder="Find a category..." aria-label="Find a category" />
+        @if (search()) {
+          <button type="button" (click)="search.set(''); categorySearch.focus()" aria-label="Clear category search">
+            <app-icon name="close" [size]="17" />
+          </button>
+        }
+      </label>
+      <span aria-live="polite">{{ groups().length }} {{ groups().length === 1 ? 'collection' : 'collections' }}</span>
+    </div>
+
+    @if (groups().length) {
+      <div class="category-grid">
+        @for (group of groups(); track group.category.id) {
+          <article class="category-card">
+            <a class="category-cover" [routerLink]="['/category', group.category.slug]">
+              <span class="category-visual">
+                @if (group.category.image; as image) {
+                  @if (imageAvailable(image)) {
+                    <img [src]="image" alt="" width="84" height="84" loading="lazy" decoding="async" (error)="markImageFailed(image)" />
+                  } @else {
+                    <app-icon [name]="getIcon(group.category)" [size]="40" />
+                  }
+                } @else {
+                  <app-icon [name]="getIcon(group.category)" [size]="40" />
+                }
+              </span>
+              <div class="category-information">
+                <h2>{{ group.category.displayName || group.category.name }}</h2>
+                <span>{{ group.productCount }} {{ group.productCount === 1 ? 'product' : 'products' }}</span>
+              </div>
+              <app-icon name="chevron-right" [size]="19" />
+            </a>
+            @if (group.descendants.length) {
+              <nav class="subcategory-links" [attr.aria-label]="group.category.name + ' categories'">
+                @for (entry of group.descendants; track entry.category.id) {
+                  <a [routerLink]="['/category', entry.category.slug]" class="subcategory-link"
+                    [class.parent-link]="entry.depth === 1"
+                    [style.--indent]="(entry.depth - 1) * 12 + 'px'">
+                    <span>{{ entry.category.displayName || entry.category.name }}</span>
+                    <span class="subcategory-count">{{ entry.productCount }}</span>
+                  </a>
+                }
+              </nav>
+            }
+            <a class="shop-category-link" [routerLink]="['/category', group.category.slug]">
+              Shop {{ group.category.displayName || group.category.name }} <app-icon name="arrow-right" [size]="16" />
+            </a>
+          </article>
+        }
+      </div>
+    } @else {
+      <app-collection-state icon="search" heading="No matching categories" description="Try another category name."
+        actionLabel="Clear Search" (action)="search.set('')" />
+    }
+  }
+</section>

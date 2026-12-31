@@ -1,11 +1,15 @@
 import {
     Injectable,
+    TransferState,
     inject,
     signal
 } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
-import { Category } from '../models/category.model';
+import type { Category } from '../models/category.model';
+import { normalizeCategoryPayload } from '../data/category-payload';
+import { SSR_CATEGORIES, CATEGORY_STATE_KEY } from '../data/category-bootstrap';
+import { findCategoryPath } from '../utils/category-tree';
 
 @Injectable({
     providedIn: 'root'
@@ -21,7 +25,8 @@ export class CategoryService {
 
     private readonly errorState = signal<string | null>(null);
 
-    private loaded = false;
+    private readonly loadedState = signal(false);
+    readonly loaded = this.loadedState.asReadonly();
 
     readonly categories = this.categoryState.asReadonly();
 
@@ -29,9 +34,27 @@ export class CategoryService {
 
     readonly error = this.errorState.asReadonly();
 
+    constructor() {
+        const transfer = inject(TransferState);
+        const serverCategories = inject(SSR_CATEGORIES, { optional: true });
+        if (transfer.hasKey(CATEGORY_STATE_KEY)) {
+            const restored = transfer.get(CATEGORY_STATE_KEY, null);
+            transfer.remove(CATEGORY_STATE_KEY);
+            if (restored !== null) {
+                this.categoryState.set(restored);
+                this.loadedState.set(true);
+            }
+        } else if (serverCategories !== null) {
+            // Only the public local category fixture is transferred, never customer data.
+            this.categoryState.set(serverCategories);
+            this.loadedState.set(true);
+            transfer.set(CATEGORY_STATE_KEY, serverCategories);
+        }
+    }
+
     loadCategories(): void {
 
-        if (this.loaded || this.loadingState()) {
+        if (this.loaded() || this.loadingState()) {
             return;
         }
 
@@ -39,12 +62,19 @@ export class CategoryService {
         this.errorState.set(null);
 
         this.http
-            .get<readonly Category[]>('/data/categories.json')
+            .get<unknown>('/data/categories.json')
             .subscribe({
 
                 next: categories => {
-                    this.categoryState.set(categories);
-                    this.loaded = true;
+                    // Continue supporting the existing normalized local JSON,
+                    // and also accept the categoryId/firstChildren API-shaped
+                    // local fixture when the backend integration is added later.
+                    try {
+                        this.categoryState.set(normalizeCategoryPayload(categories));
+                        this.loadedState.set(true);
+                    } catch {
+                        this.errorState.set('Unable to load categories. Please try again.');
+                    }
                     this.loadingState.set(false);
                 },
 
@@ -68,35 +98,6 @@ export class CategoryService {
 
     findPath(slug: string): readonly Category[] {
 
-        const search = (
-            items: readonly Category[],
-            parents: readonly Category[] = []
-        ): readonly Category[] => {
-
-            for (const item of items) {
-
-                const currentPath = [...parents, item];
-
-                if (item.slug === slug) {
-                    return currentPath;
-                }
-
-                if (item.children?.length) {
-
-                    const result = search(
-                        item.children,
-                        currentPath
-                    );
-
-                    if (result.length) {
-                        return result;
-                    }
-                }
-            }
-
-            return [];
-        };
-
-        return search(this.categories());
+        return findCategoryPath(this.categories(), slug);
     }
 }

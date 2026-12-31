@@ -1,6 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { Product } from '../models/product.model';
 import { ProductFilters, ProductFilterOptions } from '../models/product-filter.model';
+import type { Category } from '../models/category.model';
+import { selectCategoryProducts } from '../utils/category-tree';
 import { searchProducts } from '../utils/product-search';
 import { DEMO_PRODUCTS } from '../../features/products/data/demo-products';
 
@@ -16,12 +18,10 @@ export class ProductService {
         return this.products();
     }
     getByCategory(
-        slug: string
+        slug: string,
+        category?: Category
     ): readonly Product[] {
-
-        return this.products().filter(product =>
-            product.categorySlugs?.includes(slug)
-        );
+        return selectCategoryProducts(this.products(), slug, category);
     }
     getBySlug(
         slug: string
@@ -36,6 +36,9 @@ export class ProductService {
         return this.products().filter(product =>
             product.isNew
         );
+    }
+    getTrending(): readonly Product[] {
+        return this.products().filter(product => product.isTrending === true);
     }
     getOffers(): readonly Product[] {
 

@@ -1,0 +1,20 @@
+@if (recent.ready() && (products().length || recent.persistenceFailed())) {
+  <section class="recent-section" aria-label="Recently viewed products">
+    <div class="section-heading">
+      <h2>Recently Viewed</h2>
+      <button type="button" class="clear-button" (click)="recent.clear()">
+        <app-icon name="trash" [size]="16" /> Clear History
+      </button>
+    </div>
+    @if (recent.persistenceFailed()) {
+      <p class="storage-warning" role="status">Your browsing history changed for this visit, but could not be saved or cleared from this browser. Try clearing site data in your browser settings.</p>
+    }
+    @if (products().length) {
+      <div class="recent-grid">
+        @for (product of products(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    }
+  </section>
+}

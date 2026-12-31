@@ -6,11 +6,13 @@ import { WishlistService } from '../../core/services/wishlist.service';
 import { CartService } from '../../core/services/cart.service';
 import { ProductCard } from '../../shared/components/product-card/product-card';
 import { Icon } from '../../shared/components/icon/icon';
+import { LoadingSkeleton } from '../../shared/components/loading-skeleton/loading-skeleton';
+import { CollectionState } from '../../shared/components/collection-state/collection-state';
 
 @Component({
   selector: 'app-wishlist',
   standalone: true,
-  imports: [RouterLink, ProductCard, Icon],
+  imports: [RouterLink, ProductCard, Icon, LoadingSkeleton, CollectionState],
   templateUrl: './wishlist.html',
   styleUrl: './wishlist.scss'
 })

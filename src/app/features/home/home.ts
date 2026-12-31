@@ -1,8 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
-import { Product } from '../../core/models/product.model';
-import { CartService } from '../../core/services/cart.service';
-import { Icon } from '../../shared/components/icon/icon';
+import { Component, inject } from '@angular/core';
+import { HomeProductService } from '../../core/services/home-product.service';
+import { ProductCard } from '../../shared/components/product-card/product-card';
+import { LoadingSkeleton } from '../../shared/components/loading-skeleton/loading-skeleton';
+import { CollectionState } from '../../shared/components/collection-state/collection-state';
 import { HeroSlider } from './components/hero-slider/hero-slider';
 import {  PromotionalBanner } from './components/promotional-banner/promotional-banner';
 import { HERO_BANNERS, PROMOTIONAL_BANNERS } from './data/home-banners';
@@ -14,13 +14,14 @@ import { Newsletter } from './components/newsletter/newsletter';
   selector: 'app-home',
   standalone: true,
   imports: [
-    CurrencyPipe,
-    Icon,
+    ProductCard,
     HeroSlider,
     PromotionalBanner,
     CategoryShowcase,
     ShoppingBenefits,
-    Newsletter
+    Newsletter,
+    LoadingSkeleton,
+    CollectionState
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss'
@@ -31,60 +32,10 @@ export class Home {
 
   readonly promotionalBanners = PROMOTIONAL_BANNERS;
 
-  readonly cart = inject(CartService);
+  readonly catalog = inject(HomeProductService);
+  readonly products = this.catalog.products;
 
-  readonly message = signal('');
-
-  readonly products: readonly Product[] = [
-    {
-      id: 1,
-      name: 'Premium Cotton T-Shirt',
-      slug: 'premium-cotton-t-shirt',
-      price: 850,
-      image: '',
-      stock: 20
-    },
-    {
-      id: 2,
-      name: 'Classic Casual Shirt',
-      slug: 'classic-casual-shirt',
-      price: 1450,
-      image: '',
-      stock: 15
-    },
-    {
-      id: 3,
-      name: 'Premium Polo Shirt',
-      slug: 'premium-polo-shirt',
-      price: 1200,
-      image: '',
-      stock: 10
-    },
-    {
-      id: 4,
-      name: 'Comfort Fit Jeans',
-      slug: 'comfort-fit-jeans',
-      price: 1850,
-      image: '',
-      stock: 8
-    }
-  ];
-
-  addToCart(product: Product): void {
-
-    const added = this.cart.add(
-      product,
-      1,
-      {
-        size: 'L',
-        color: 'Default'
-      }
-    );
-
-    this.message.set(
-      added
-        ? `${product.name} added to cart.`
-        : 'Maximum quantity or stock limit reached.'
-    );
+  constructor() {
+    this.catalog.load();
   }
 }

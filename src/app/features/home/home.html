@@ -25,75 +25,36 @@
 
 
 
-  <!-- Will be added in Phase 06.2 -->
-
-  <!-- Existing Featured Products -->
-  <section class="demo-products">
-
-    <div class="section-heading">
-
-      <h3>Featured Products</h3>
-
+  <!-- Product collection -->
+  <section class="home-products" aria-labelledby="home-products-title">
+    <div class="section-heading products-heading">
+      <h3 id="home-products-title">Products</h3>
 
     </div>
 
-    <p class="cart-message" aria-live="polite">
-      {{ message() }}
-    </p>
-
-    <div class="product-grid">
-
-      @for (product of products; track product.id) {
-
-      <article class="product-card">
-
-        <div class="product-placeholder">
-
-          <app-icon name="bag" [size]="56" />
-
-        </div>
-
-        <div class="product-content">
-
-          <h4>{{ product.name }}</h4>
-
-          <strong class="product-price">
-
-            {{
-            product.price
-            | currency:'BDT':'৳':'1.0-2'
-            }}
-
-          </strong>
-
-          <p class="stock-label">
-            In Stock
-          </p>
-
-          <button type="button" class="add-cart-button" [disabled]="!cart.ready()" (click)="addToCart(product)">
-
-            <app-icon name="cart" [size]="19" />
-
-            Add to Cart
-
-          </button>
-
-        </div>
-
-      </article>
-
-      }
-
-    </div>
-
+    @if (catalog.loading() || !catalog.loaded()) {
+      <app-loading-skeleton label="Loading products" [count]="4" />
+    } @else if (catalog.error(); as error) {
+      <app-collection-state heading="Unable to load products" [description]="error" [error]="true" actionLabel="Try Again" (action)="catalog.retry()" />
+    } @else if (products().length) {
+      <div class="product-grid">
+        @for (product of products(); track product.id) {
+          <app-product-card [product]="product" [summaryOnly]="true" />
+        }
+      </div>
+    } @else {
+      <app-collection-state heading="No products available" description="Check back when our collection is updated." />
+    }
   </section>
+
+  <!-- Recently viewed remains a demo-catalog feature until details integration. -->
 
   <div class="section-heading"><h3>Shopping Benefit</h3></div>
 
   <!-- Shopping Benefits -->
   <app-shopping-benefits />
 
-  <!-- Shopping Benefits -->
+  <!-- Newsletter -->
   <app-newsletter/>
 
 </section>

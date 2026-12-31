@@ -1,0 +1,12 @@
+<div class="collection-state" [class.error-state]="error()" [attr.role]="error() ? 'alert' : null">
+  <div class="state-icon"><app-icon [name]="icon()" [size]="38" /></div>
+  <h2>{{ heading() }}</h2>
+  <p>{{ description() }}</p>
+  @if (actionLabel()) {
+    @if (route()) {
+      <a [routerLink]="route()" class="state-button">{{ actionLabel() }} <app-icon name="arrow-right" [size]="16" /></a>
+    } @else {
+      <button type="button" class="state-button" (click)="action.emit()">{{ actionLabel() }}</button>
+    }
+  }
+</div>

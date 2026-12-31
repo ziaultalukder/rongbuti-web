@@ -6,32 +6,35 @@
 
     <a
       class="product-image"
-      [routerLink]="['/product', product().slug]"
+      [routerLink]="summaryOnly() ? null : ['/product', product().slug]"
       [attr.aria-label]="product().name"
     >
 
-      @if (isImageAvailable(primaryImage())) {
+      @if (primaryImage(); as primary) {
 
         <img
           class="primary-image"
-          [src]="primaryImage()"
+          [src]="primary"
           [alt]="product().name"
           width="400"
           height="500"
           loading="lazy"
-          (error)="markImageFailed(primaryImage())"
+          decoding="async"
+          (error)="markImageFailed(primary)"
         />
 
-        @if (isImageAvailable(secondaryImage())) {
+        @if (secondaryImage(); as secondary) {
 
           <img
             class="secondary-image"
-            [src]="secondaryImage()"
+            [src]="secondary"
             alt=""
             width="400"
             height="500"
             loading="lazy"
-            (error)="markImageFailed(secondaryImage())"
+            decoding="async"
+            fetchpriority="low"
+            (error)="markImageFailed(secondary)"
           />
 
         }
@@ -70,7 +73,8 @@
       type="button"
       class="wishlist-button"
       [class.selected]="isWishlisted()"
-      [disabled]="!wishlist.ready()"
+      [disabled]="summaryOnly() || !wishlist.ready()"
+      [attr.title]="summaryOnly() ? 'Wishlist integration pending' : null"
       [attr.aria-pressed]="isWishlisted()"
       [attr.aria-label]="
         isWishlisted()
@@ -89,6 +93,8 @@
     <button
       type="button"
       class="quick-view-button"
+      [disabled]="summaryOnly()"
+      [attr.title]="summaryOnly() ? 'Product details integration pending' : null"
       (click)="openQuickView()"
     >
 
@@ -113,12 +119,12 @@
   <div class="product-content">
 
     <span class="product-brand">
-      {{ product().brand }}
+      {{ product().brand || product().categoryName }}
     </span>
 
     <h3 class="product-name">
 
-      <a [routerLink]="['/product', product().slug]">
+      <a [routerLink]="summaryOnly() ? null : ['/product', product().slug]">
         {{ product().name }}
       </a>
 
@@ -203,13 +209,16 @@
 
     <a
       class="product-button"
-      [routerLink]="['/product', product().slug]"
+      [class.summary-only]="summaryOnly()"
+      [attr.aria-disabled]="summaryOnly() ? true : null"
+      [routerLink]="summaryOnly() ? null : ['/product', product().slug]"
     >
 
       {{
-        hasVariants() && product().stock > 0
-          ? 'Select Options'
-          : 'View Product'
+        summaryOnly() ? 'Details coming soon' :
+          hasVariants() && product().stock > 0
+            ? 'Select Options'
+            : 'View Product'
       }}
 
       <app-icon name="arrow-right" [size]="16"/>
@@ -222,11 +231,20 @@
 
 <!-- Quick View Modal -->
 
-@if (quickViewOpen()) {
-
-  <app-product-quick-view
-    [product]="product()"
-    (closed)="closeQuickView()"
-  />
-
+@defer (when quickViewOpen()) {
+  @if (quickViewOpen()) {
+    <app-product-quick-view [product]="product()" (closed)="closeQuickView()" />
+  }
+} @loading (after 150ms) {
+  @if (quickViewOpen()) {
+    <div class="quick-view-feedback" role="status">Loading Quick View…</div>
+  }
+} @error {
+  @if (quickViewOpen()) {
+    <div class="quick-view-feedback" role="alert">
+      Quick View could not load.
+      <a [routerLink]="summaryOnly() ? null : ['/product', product().slug]">View Product</a>
+      <button type="button" class="dismiss-feedback" (click)="closeQuickView()">Dismiss</button>
+    </div>
+  }
 }

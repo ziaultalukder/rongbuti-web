@@ -1,5 +1,6 @@
 import {
   Component,
+  afterNextRender,
   computed,
   inject,
   signal
@@ -35,6 +36,8 @@ import {
   ProductCard
 } from '../../../../shared/components/product-card/product-card';
 
+import { CategoryStrip } from '../../components/category-strip/category-strip';
+
 import {
   ProductFilter
 } from '../../components/product-filter/product-filter';
@@ -42,6 +45,10 @@ import {
 import {
   Icon
 } from '../../../../shared/components/icon/icon';
+import { LoadingSkeleton } from '../../../../shared/components/loading-skeleton/loading-skeleton';
+import { CollectionState } from '../../../../shared/components/collection-state/collection-state';
+import { categoryKey, findCategoryPath, flattenCategoryTree, selectCategoryProducts } from '../../../../core/utils/category-tree';
+
 import {
   CATEGORY_BANNERS,
   DEFAULT_CATEGORY_BANNER
@@ -54,7 +61,10 @@ import {
     RouterLink,
     ProductCard,
     ProductFilter,
-    Icon
+    CategoryStrip,
+    Icon,
+    LoadingSkeleton,
+    CollectionState
   ],
   templateUrl: './product-list.html',
   styleUrl: './product-list.scss'
@@ -141,6 +151,37 @@ export class ProductList {
 
   readonly isSearch = computed(() => this.mode() === 'search');
 
+  readonly isTrending = computed(() => this.mode() === 'trending');
+
+  readonly usesCollectionCategoryFilter = computed(() => this.isSearch() || this.isTrending());
+
+  readonly usesPagination = computed(() =>
+    this.usesCollectionCategoryFilter() || !!this.categorySlug()
+  );
+
+  readonly categoryPath = computed(() =>
+    this.categorySlug()
+      ? findCategoryPath(this.categoryService.categories(), this.categorySlug()) : []
+  );
+
+  readonly selectedCategory = computed(() => {
+    const path = this.categoryPath();
+    return path[path.length - 1];
+  });
+
+  readonly childCategories = computed(() =>
+    (this.selectedCategory()?.children ?? []).map(category => ({
+      category,
+      count: this.productService.getByCategory(category.slug, category).length
+    }))
+  );
+
+  constructor() {
+    afterNextRender(() => {
+      if (this.categorySlug()) this.categoryService.loadCategories();
+    });
+  }
+
   readonly searchQuery = computed(() =>
     (this.queryParams().get('q') ?? '').trim()
   );
@@ -153,18 +194,34 @@ export class ProductList {
     this.isSearch() ? 'relevance' : 'latest'
   );
 
-  readonly searchCategories = computed(() =>
-    [...new Set(this.baseProducts().flatMap(product => product.categorySlugs ?? []))]
-      .sort((a, b) => a.localeCompare(b))
-  );
+  readonly searchCategories = computed(() => {
+    if (!this.usesCollectionCategoryFilter()) return [];
+    const products = this.baseProducts();
+    const byKey = new Map<string, string>();
+    for (const slug of products.flatMap(product => product.categorySlugs ?? [])) {
+      byKey.set(categoryKey(slug), slug);
+    }
+    // Include categories that match numeric categoryId as well as slug-based
+    // demo products, including their parent collections.
+    for (const { category } of flattenCategoryTree(this.categoryService.categories())) {
+      const key = categoryKey(category.slug);
+      if (!byKey.has(key) && selectCategoryProducts(products, category.slug, category).length) {
+        byKey.set(key, category.slug);
+      }
+    }
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b));
+  });
 
   readonly searchCategory = computed(() => {
     const slug = this.queryParams().get('category') ?? '';
-    return this.isSearch() && this.searchCategories().includes(slug) ? slug : '';
+    return this.usesCollectionCategoryFilter()
+      ? this.searchCategories().find(value => categoryKey(value) === categoryKey(slug)) ?? ''
+      : '';
   });
 
   categoryLabel(slug: string): string {
-    return this.categoryService.findBySlug(slug)?.name ??
+    const category = this.categoryService.findBySlug(slug);
+    return category?.displayName ?? category?.name ??
       slug.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
   }
 
@@ -183,14 +240,21 @@ export class ProductList {
 
   readonly categoryBanner = computed(() => {
 
-    const slug = this.categorySlug();
-
-    const key = slug || this.mode();
-
-    return CATEGORY_BANNERS[key]
-      ?? DEFAULT_CATEGORY_BANNER;
-
+    const keys = [
+      categoryKey(this.categorySlug()),
+      ...[...this.categoryPath()].reverse().map(category => categoryKey(category.slug)),
+      this.mode()
+    ];
+    for (const key of keys) {
+      const banner = CATEGORY_BANNERS[key];
+      if (key && banner) return banner;
+    }
+    return DEFAULT_CATEGORY_BANNER;
   });
+
+  retryCategories(): void {
+    this.categoryService.loadCategories();
+  }
 
   onBannerImageError(event: Event): void {
 
@@ -208,10 +272,9 @@ export class ProductList {
 
     if (slug) {
 
-      const category =
-        this.categoryService.findBySlug(slug);
+      const category = this.selectedCategory();
 
-      return category?.name ??
+      return category?.displayName ?? category?.name ??
         slug
           .split('-')
           .map(word =>
@@ -233,7 +296,7 @@ export class ProductList {
 
     if (slug) {
       return this.productService
-        .getByCategory(slug);
+        .getByCategory(slug, this.selectedCategory());
     }
 
     switch (this.mode()) {
@@ -245,6 +308,9 @@ export class ProductList {
         return this.productService
           .getNewArrivals();
 
+      case 'trending':
+        return this.productService.getTrending();
+
       case 'offers':
         return this.productService
           .getOffers();
@@ -255,11 +321,27 @@ export class ProductList {
     }
   });
 
+  readonly categoryPending = computed(() =>
+    !!this.categorySlug() && !this.baseProducts().length &&
+    !this.categoryService.loaded() && !this.categoryService.error()
+  );
+
+  readonly categoryLoadError = computed(() =>
+    !!this.categorySlug() && !this.baseProducts().length && !!this.categoryService.error()
+  );
+
+  private readonly categoryFilteredProducts = computed(() => {
+    const slug = this.searchCategory();
+    if (!slug) return this.baseProducts();
+    const path = findCategoryPath(this.categoryService.categories(), slug);
+    return selectCategoryProducts(this.baseProducts(), slug, path[path.length - 1]);
+  });
+
   /* Available filters for current collection */
 
   readonly filterOptions = computed(() =>
     this.productService.getFilterOptions(
-      this.baseProducts()
+      this.categoryFilteredProducts()
     )
   );
 
@@ -273,10 +355,7 @@ export class ProductList {
 
   readonly products = computed(() =>
     this.productService.applyFilters(
-      this.searchCategory()
-        ? this.baseProducts().filter(product =>
-            product.categorySlugs?.includes(this.searchCategory()))
-        : this.baseProducts(),
+      this.categoryFilteredProducts(),
       this.filters()
     )
   );
@@ -295,13 +374,13 @@ export class ProductList {
       ? Math.min(page, this.pageCount()) : 1;
   });
   readonly visibleProducts = computed(() => {
-    if (!this.isSearch()) return this.products();
+    if (!this.usesPagination()) return this.products();
     const offset = (this.currentPage() - 1) * this.pageSize;
     return this.products().slice(offset, offset + this.pageSize);
   });
 
   changePage(page: number): void {
-    if (page < 1 || page > this.pageCount()) return;
+    if (!this.usesPagination() || !Number.isSafeInteger(page) || page < 1 || page > this.pageCount()) return;
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { page: page === 1 ? null : page },
@@ -377,6 +456,10 @@ export class ProductList {
     this.filterOpen.update(value => !value);
   }
 
+  closeFilters(): void {
+    this.filterOpen.set(false);
+  }
+
   updateFilters(
     changes: Partial<ProductFilters>,
     clearCategory = false
@@ -445,7 +528,7 @@ export class ProductList {
 
     this.updateFilters(
       { ...DEFAULT_PRODUCT_FILTERS, sort: this.defaultSort() },
-      this.isSearch()
+      this.usesCollectionCategoryFilter()
     );
   }
 

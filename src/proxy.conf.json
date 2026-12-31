@@ -1,0 +1,9 @@
+{
+  "/api/Product/GetProductForHomeWeb": {
+    "target": "http://192.168.63.9:8098",
+    "secure": false,
+    "changeOrigin": true,
+    "timeout": 10000,
+    "proxyTimeout": 10000
+  }
+}
